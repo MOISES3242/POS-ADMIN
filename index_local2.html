@@ -128,6 +128,50 @@ select.finput{font-family:'Space Grotesk',sans-serif}
 .btn-lock{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 6px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:var(--surface2);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:400;display:none;max-width:90%}
 .toast.err{border-color:var(--red);color:var(--red)}
+/* ── Editor de precios avanzado (P1-P7) ── */
+.pa-grid{display:grid;grid-template-columns:auto 1fr 70px 1fr;gap:6px;align-items:center;margin-bottom:6px}
+.pa-h{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:center}
+.pa-lvl{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;color:var(--accent);text-align:center}
+.pa-lvl.bulto{color:var(--yellow)}
+.pa-inp{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:8px 6px;color:var(--text);font-family:'Space Mono',monospace;font-size:14px;outline:none;text-align:center;width:100%}
+.pa-inp:focus{border-color:var(--accent)}
+.pa-pct{font-family:'Space Mono',monospace;font-size:11px;text-align:center;white-space:nowrap}
+.pa-pct.ok{color:var(--green)}.pa-pct.warn{color:var(--yellow)}.pa-pct.err{color:var(--red)}.pa-pct.nd{color:var(--muted)}
+.pa-costo-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pa-costo-row input{flex:1;background:var(--bg);border:1px solid var(--yellow);border-radius:8px;padding:9px;color:var(--yellow);font-family:'Space Mono',monospace;font-size:16px;font-weight:700;text-align:center;outline:none}
+.pa-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pa-btn{border:none;border-radius:9px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.pa-recalc{background:rgba(188,140,255,.18);border:1px solid var(--accent);color:var(--accent)}
+.pa-copiar{background:rgba(88,166,255,.15);border:1px solid var(--blue);color:var(--blue)}
+.pa-guardar{background:var(--green);color:#04250f;grid-column:1/3}
+.pa-chk{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
+.pr-box.marcado{border-color:var(--accent);background:rgba(188,140,255,.08)}
+.barra-pegar{position:sticky;top:0;z-index:20;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px;margin-bottom:10px;display:none}
+.barra-pegar.show{display:block}
+.barra-pegar .bp-info{font-size:12px;color:var(--accent);margin-bottom:8px;font-weight:600}
+.barra-pegar .bp-btns{display:flex;gap:8px}
+.bp-btn{flex:1;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.bp-pegar{background:var(--green);color:#04250f}.bp-cancel{background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+/* ── Inventario admin ── */
+.inv-tot{display:flex;gap:10px;margin-bottom:12px}
+.inv-tot .box{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.inv-tot .v{font-family:'Space Mono',monospace;font-size:22px;font-weight:700}
+.inv-tot .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+.inv-prod{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px}
+.inv-prod-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inv-pn{font-size:14px;font-weight:700;min-width:0}
+.inv-pmeta{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+.inv-sugerido{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--green);white-space:nowrap}
+.inv-conteo{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-top:1px solid var(--border);gap:8px;font-size:12px}
+.inv-c-cant{font-family:'Space Mono',monospace;font-weight:700;font-size:15px}
+.inv-c-modo{font-size:10px;font-family:'Space Mono',monospace}
+.inv-c-modo.sumar{color:var(--green)}.inv-c-modo.nuevo{color:var(--blue)}
+.inv-acts{display:flex;gap:6px}
+.inv-ok{background:var(--green);color:#04250f;border:none;border-radius:7px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:12px;font-family:'Space Grotesk',sans-serif}
+.inv-no{background:rgba(248,81,73,.15);border:1px solid var(--red);color:var(--red);border-radius:7px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:12px;font-family:'Space Grotesk',sans-serif}
+.inv-aprobar-prod{width:100%;margin-top:8px;background:rgba(63,185,80,.15);border:1px solid var(--green);color:var(--green);border-radius:8px;padding:10px;font-weight:700;cursor:pointer;font-size:13px;font-family:'Space Grotesk',sans-serif}
+.zona-peligro{border-color:var(--red)!important}
+.btn-peligro{width:100%;background:rgba(248,81,73,.12);border:1px solid var(--red);color:var(--red);border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif}
 </style>
 </head>
 <body>
@@ -255,14 +299,40 @@ select.finput{font-family:'Space Grotesk',sans-serif}
 <!-- ════════ PRECIOS (editar) ════════ -->
 <div id="page-precios" class="page">
   <div class="card">
-    <div class="card-title">Editar precios <button class="btn-refresh" onclick="loadPrecios(true)">↻</button></div>
+    <div class="card-title">Editar precios P1–P7 <button class="btn-refresh" onclick="loadPrecios(true)">↻</button></div>
     <div class="filtros">
       <input class="finput" type="text" id="pr-buscar" placeholder="Buscar producto o código..." oninput="filtrarPrecios()">
     </div>
+    <div class="barra-pegar" id="barra-pegar">
+      <div class="bp-info" id="bp-info"></div>
+      <div class="bp-btns">
+        <button class="bp-btn bp-pegar" onclick="pegarMarcados()">📋➡ Pegar en marcados (<span id="bp-n">0</span>)</button>
+        <button class="bp-btn bp-cancel" onclick="cancelarCopia()">Cancelar copia</button>
+      </div>
+    </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:4px">
-      El precio nuevo llega a la caja en pocos minutos (cuando el POS sincroniza).
+      P1 = más caro · P7 = bulto. Los cambios llegan a la caja cuando el POS sincroniza.
     </div>
     <div id="pr-lista"><div class="loading"><div class="spinner"></div>Cargando productos...</div></div>
+  </div>
+</div>
+
+<!-- ════════ INVENTARIO (autorizar) ════════ -->
+<div id="page-inventario" class="page">
+  <div class="card">
+    <div class="card-title">Inventario pendiente <button class="btn-refresh" onclick="loadInventario()">↻</button></div>
+    <div class="inv-tot">
+      <div class="box"><div class="v blue" id="inv-prods" style="color:var(--blue)">—</div><div class="l">productos</div></div>
+      <div class="box"><div class="v" id="inv-conteos">—</div><div class="l">conteos</div></div>
+    </div>
+    <div id="inv-lista"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+  </div>
+  <div class="card zona-peligro">
+    <div class="card-title" style="color:var(--red)">⚠ Reiniciar inventario</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+      Pone <b>todo el stock en CERO</b> (en Supabase y baja al POS). Úsalo para empezar a contar desde cero. Pide clave maestra.
+    </div>
+    <button class="btn-peligro" onclick="resetCero()">Poner TODO el stock en 0</button>
   </div>
 </div>
 
@@ -271,6 +341,7 @@ select.finput{font-family:'Space Grotesk',sans-serif}
   <div class="nav-item" onclick="goTab('buscar',this)"><div class="nav-icon">🔎</div>Buscar</div>
   <div class="nav-item" onclick="goTab('compras',this)"><div class="nav-icon">📦</div>Compras</div>
   <div class="nav-item" onclick="goTab('precios',this)"><div class="nav-icon">🏷️</div>Precios</div>
+  <div class="nav-item" onclick="goTab('inventario',this)"><div class="nav-icon">📋</div>Inventario</div>
   <div class="nav-item" onclick="goTab('historial',this)"><div class="nav-icon">📅</div>Por día</div>
 </div>
 
@@ -349,7 +420,7 @@ function goTab(tab, el){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   $('page-'+tab).classList.add('active');
   el.classList.add('active');
-  ({hoy:loadHoy, historial:loadHistorial, compras:initCompras, precios:loadPrecios})[tab]?.();
+  ({hoy:loadHoy, historial:loadHistorial, compras:initCompras, precios:loadPrecios, inventario:loadInventario})[tab]?.();
 }
 
 // ════════ CATÁLOGO DE PRODUCTOS (para compras y para calcular utilidad) ════════
@@ -360,7 +431,7 @@ let prodsCargados = false;
 async function loadProductos(force){
   if(prodsCargados && !force) return true;
   try{
-    PRODS = await api('/rest/v1/l2_productos?select=id,codigo_barra,codigo_interno,descripcion,nombre,costo,costo_actual,precio1,precio_1,precio_7,stock,stock_actual,activo&limit=5000');
+    PRODS = await api('/rest/v1/l2_productos?select=id,codigo_barra,codigo_interno,descripcion,nombre,costo,costo_actual,precio1,precio_1,precio_2,precio_3,precio_4,precio_5,precio_6,precio_7,p1_desde,p2_desde,p3_desde,p4_desde,p5_desde,p6_desde,p7_desde,stock,stock_actual,activo&limit=5000');
     prodById = {}; prodByDesc = {};
     PRODS.forEach(p=>{
       // tu sync local llena costo_actual/precio_1/stock_actual; el dashboard usa costo/precio1
@@ -904,17 +975,26 @@ function cerrarScanner(){
   $('scan-overlay').style.display = 'none';
 }
 
-// ════════ PRECIOS (editar) ════════
+// ════════ PRECIOS — editor avanzado P1–P7 ════════
+const ETIQ = {1:'Unidad',2:'Nivel 2',3:'Nivel 3',4:'Nivel 4',5:'Nivel 5',6:'Nivel 6',7:'BULTO'};
+let papelera = null;           // {origen, precios:{1..7}, desde:{1..7}}
+let marcados = new Set();      // ids marcados para pegar
+
 async function loadPrecios(force){
   $('pr-lista').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando productos...</div>';
   const ok = await loadProductos(force);
   if(!ok){
-    $('pr-lista').innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>No se pudo cargar el catálogo.<br>¿Corriste el SQL de precios en Supabase?</p></div>';
+    $('pr-lista').innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>No se pudo cargar el catálogo.</p></div>';
     return;
   }
   renderPrecios();
 }
 function filtrarPrecios(){ renderPrecios(); }
+
+function margenPct(costo, precio){
+  if(costo>0 && precio>0) return ((precio-costo)/costo)*100;
+  return null;
+}
 
 function renderPrecios(){
   const q = ($('pr-buscar').value||'').trim().toLowerCase();
@@ -923,64 +1003,288 @@ function renderPrecios(){
     ((p.descripcion||p.nombre||'').toLowerCase().includes(q)) ||
     ((p.codigo_barra||'').toLowerCase().includes(q)));
   lista.sort((a,b)=>(a.descripcion||a.nombre||'').localeCompare(b.descripcion||b.nombre||''));
-  lista = lista.slice(0, 120);   // no saturar el celular
+  lista = lista.slice(0, 120);
   if(!lista.length){
     $('pr-lista').innerHTML = '<div class="empty"><div class="icon">🏷️</div><p>Sin productos que coincidan</p></div>';
     return;
   }
   $('pr-lista').innerHTML = lista.map(p => {
     const nombre = p.descripcion || p.nombre || '—';
-    const p1 = (p.precio_1 != null ? p.precio_1 : (p.precioEf != null ? p.precioEf : ''));
-    const p7 = (p.precio_7 != null ? p.precio_7 : '');
-    return `<div class="pr-box" id="pr-${p.id}">
-      <div class="pr-head" onclick="abrirPrecio(${p.id})">
-        <div style="min-width:0">
+    const marcado = marcados.has(p.id) ? 'marcado' : '';
+    const chk = marcados.has(p.id) ? 'checked' : '';
+    let filas = '';
+    for(let n=1;n<=7;n++){
+      const pv = p['precio_'+n]; const dv = p['p'+n+'_desde'];
+      filas += `<div class="pa-grid">
+        <div class="pa-lvl ${n===7?'bulto':''}">P${n}</div>
+        <input class="pa-inp" type="number" inputmode="decimal" step="0.01" id="pp-${p.id}-${n}"
+               value="${pv!=null?pv:''}" oninput="recalcPct(${p.id})" placeholder="${ETIQ[n]}">
+        <input class="pa-inp" type="number" inputmode="numeric" id="pd-${p.id}-${n}"
+               value="${dv!=null?dv:''}" placeholder="desde">
+        <div class="pa-pct nd" id="pc-${p.id}-${n}">—</div>
+      </div>`;
+    }
+    return `<div class="pr-box ${marcado}" id="pr-${p.id}">
+      <div class="pr-head">
+        <input type="checkbox" class="pa-chk" ${chk} onclick="event.stopPropagation();toggleMarca(${p.id})">
+        <div style="min-width:0;flex:1" onclick="abrirPrecio(${p.id})">
           <div class="pr-name">${nombre}</div>
-          <div class="pr-code">${p.codigo_barra||''}</div>
+          <div class="pr-code">${p.codigo_barra||''} · costo ${fmt$(p.costoEf)}</div>
         </div>
-        <div class="pr-price">${fmt$(p.precioEf)}</div>
+        <div class="pr-price" onclick="abrirPrecio(${p.id})">${fmt$(p.precioEf)}</div>
       </div>
       <div class="pr-edit" id="pre-${p.id}">
-        <div class="pr-field">
-          <label>Precio 1</label>
-          <input class="pr-input" type="number" inputmode="decimal" step="0.01" id="in1-${p.id}" value="${p1}">
+        <div class="pa-costo-row">
+          <span style="font-size:12px;color:var(--muted)">Costo $</span>
+          <input id="pcosto-${p.id}" type="number" inputmode="decimal" step="0.01"
+                 value="${p.costoEf||''}" oninput="recalcPct(${p.id})">
         </div>
-        <div class="pr-field">
-          <label>Precio 7</label>
-          <input class="pr-input" type="number" inputmode="decimal" step="0.01" id="in7-${p.id}" value="${p7}" placeholder="(opcional)">
+        <div class="pa-grid"><div></div><div class="pa-h">Precio</div><div class="pa-h">Desde</div><div class="pa-h">% gan.</div></div>
+        ${filas}
+        <div class="pa-btns">
+          <button class="pa-btn pa-recalc" onclick="recalcularCosto(${p.id})">🔄 Recalcular</button>
+          <button class="pa-btn pa-copiar" onclick="copiarPrecios(${p.id})">📋 Copiar</button>
+          <button class="pa-btn pa-guardar" id="bs-${p.id}" onclick="guardarPrecio(${p.id})">💾 Guardar</button>
         </div>
-        <button class="pr-save" id="bs-${p.id}" onclick="guardarPrecio(${p.id})">Guardar</button>
       </div>
     </div>`;
   }).join('');
+  // pintar % iniciales
+  lista.forEach(p=>recalcPct(p.id));
 }
 
-function abrirPrecio(id){
-  const el = $('pre-'+id);
-  if(el) el.classList.toggle('open');
+function abrirPrecio(id){ const el=$('pre-'+id); if(el) el.classList.toggle('open'); }
+
+function recalcPct(id){
+  const costo = num($('pcosto-'+id)?.value) || 0;
+  let prev = null;
+  for(let n=1;n<=7;n++){
+    const el = $('pc-'+id+'-'+n);
+    const pv = num($('pp-'+id+'-'+n)?.value);
+    if(el===null) continue;
+    if(pv===null || pv<=0){ el.textContent='—'; el.className='pa-pct nd'; prev=null; continue; }
+    const m = margenPct(costo, pv);
+    let cls='ok', txt = m===null ? '?' : (m>=0?'+':'')+m.toFixed(0)+'%';
+    if(m!==null){
+      if(pv<costo) cls='err';
+      else if(m<5) cls='warn';
+      if(prev!==null && pv>prev+0.005) cls='warn';   // orden invertido
+    } else cls='nd';
+    el.textContent = txt; el.className='pa-pct '+cls;
+    prev = pv;
+  }
+}
+
+function recalcularCosto(id){
+  const p = prodById[id]; if(!p) return;
+  const nuevoCosto = num($('pcosto-'+id).value);
+  if(nuevoCosto===null || nuevoCosto<=0){ toast('Pon un costo válido', true); return; }
+  const costoAnterior = p.costoEf || 0;
+  if(costoAnterior<=0){ toast('Este producto no tiene costo anterior para mantener %', true); return; }
+  for(let n=1;n<=7;n++){
+    const pvActual = num($('pp-'+id+'-'+n).value);
+    if(pvActual===null || pvActual<=0) continue;
+    const m = margenPct(costoAnterior, pvActual);
+    if(m===null) continue;
+    $('pp-'+id+'-'+n).value = (nuevoCosto*(1+m/100)).toFixed(2);
+  }
+  p.costoEf = nuevoCosto;   // para que el % se calcule sobre el nuevo
+  recalcPct(id);
+  toast('Recalculado. Revisa y pulsa Guardar.');
+}
+
+function copiarPrecios(id){
+  const precios={}, desde={};
+  for(let n=1;n<=7;n++){
+    const pv=num($('pp-'+id+'-'+n).value); if(pv!==null) precios[n]=pv;
+    const dv=num($('pd-'+id+'-'+n).value); if(dv!==null) desde[n]=dv;
+  }
+  if(!Object.keys(precios).length){ toast('Nada que copiar', true); return; }
+  const p = prodById[id];
+  papelera = {origen:(p.descripcion||p.nombre||''), precios, desde};
+  const resumen = Object.keys(precios).map(n=>'P'+n+'='+precios[n]).join(' ');
+  $('bp-info').textContent = '📋 Copiado de: '+papelera.origen+'  ('+resumen+')';
+  $('barra-pegar').classList.add('show');
+  actualizarContador();
+  toast('Precios copiados. Marca ☑ productos y pulsa Pegar.');
+}
+function cancelarCopia(){ papelera=null; $('barra-pegar').classList.remove('show'); }
+
+function toggleMarca(id){
+  if(marcados.has(id)) marcados.delete(id); else marcados.add(id);
+  const box=$('pr-'+id); if(box) box.classList.toggle('marcado', marcados.has(id));
+  actualizarContador();
+}
+function actualizarContador(){ $('bp-n').textContent = marcados.size; }
+
+async function pegarMarcados(){
+  if(!papelera){ toast('Primero copia precios de un producto', true); return; }
+  if(!marcados.size){ toast('Marca con ☑ los productos donde pegar', true); return; }
+  const ids = [...marcados];
+  if(!confirm(`Pegar precios de "${papelera.origen}" en ${ids.length} producto(s)?\n(El costo NO cambia.)`)) return;
+  const body = {pendiente_pos:1, pwa_edit_at:new Date().toISOString()};
+  for(let n=1;n<=7;n++){
+    if(papelera.precios[n]!==undefined) body['precio_'+n]=papelera.precios[n];
+    if(papelera.desde[n]!==undefined)   body['p'+n+'_desde']=papelera.desde[n];
+  }
+  let ok=0;
+  for(const id of ids){
+    try{
+      await apiW(`/rest/v1/l2_productos?id=eq.${id}`, 'PATCH', body);
+      const p=prodById[id];
+      if(p){ for(let n=1;n<=7;n++){ if(body['precio_'+n]!==undefined){p['precio_'+n]=body['precio_'+n];} } p.precioEf=p.precio_1??p.precioEf; }
+      ok++;
+    }catch(e){ console.log(e); }
+  }
+  marcados.clear(); papelera=null;
+  $('barra-pegar').classList.remove('show');
+  renderPrecios();
+  toast(`✓ Pegado en ${ok} producto(s). Llega a la caja en minutos.`);
 }
 
 async function guardarPrecio(id){
-  const v1 = num($('in1-'+id).value);
-  const v7 = num($('in7-'+id).value);
-  if(v1 === null || v1 < 0){ toast('Precio 1 inválido', true); return; }
-
-  const body = { precio_1: v1, pendiente_pos: 1, pwa_edit_at: new Date().toISOString() };
-  if(v7 !== null) body.precio_7 = v7;
-
-  const btn = $('bs-'+id); btn.disabled = true;
+  const costo = num($('pcosto-'+id).value);
+  const body = { pendiente_pos:1, pwa_edit_at:new Date().toISOString() };
+  if(costo!==null && costo>=0){ body.costo=costo; body.costo_actual=costo; }
+  let p1=null;
+  for(let n=1;n<=7;n++){
+    const pv=num($('pp-'+id+'-'+n).value);
+    if(pv!==null){ body['precio_'+n]=pv; if(n===1)p1=pv; }
+    const dv=num($('pd-'+id+'-'+n).value);
+    if(dv!==null) body['p'+n+'_desde']=dv;
+  }
+  if(p1!==null) body.precio1=p1;   // alias del dashboard
+  const btn=$('bs-'+id); btn.disabled=true;
   try{
     await apiW(`/rest/v1/l2_productos?id=eq.${id}`, 'PATCH', body);
-    const p = prodById[id];
-    if(p){ p.precio_1 = v1; p.precioEf = v1; if(v7 !== null) p.precio_7 = v7; }
-    const head = document.querySelector(`#pr-${id} .pr-price`);
-    if(head) head.textContent = fmt$(v1);
-    toast('✓ Precio guardado. Llega a la caja en minutos.');
+    const p=prodById[id];
+    if(p){ for(let n=1;n<=7;n++){ if(body['precio_'+n]!==undefined)p['precio_'+n]=body['precio_'+n]; }
+           if(body.costo_actual!==undefined)p.costoEf=body.costo_actual;
+           p.precioEf=(p.precio_1??p.precioEf); }
+    const head=document.querySelector(`#pr-${id} .pr-price`);
+    if(head&&p) head.textContent=fmt$(p.precioEf);
+    toast('✓ Precios guardados. Llegan a la caja en minutos.');
+  }catch(e){ toast('Error al guardar: '+e.message, true); }
+  finally{ btn.disabled=false; }
+}
+
+// ════════ INVENTARIO (autorizar / rechazar) ════════
+const MAESTRA_HASH = "0d20fd1a4aba3c201ad2cef8502dfc241c79b3e9d757b34a52ae4224e4272796"; // clave maestra: PLATS-CERO
+
+async function loadInventario(){
+  $('inv-lista').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  try{
+    await loadProductos();
+    const conteos = await api('/rest/v1/l2_inventario_conteos?estado=eq.pendiente&select=*&order=creado_at.desc&limit=1000');
+    $('inv-conteos').textContent = conteos.length;
+    if(!conteos.length){
+      $('inv-prods').textContent='0';
+      $('inv-lista').innerHTML='<div class="empty"><div class="icon">✅</div><p>No hay inventario pendiente</p></div>';
+      return;
+    }
+    // agrupar por producto
+    const porProd={};
+    conteos.forEach(c=>{ (porProd[c.producto_id]=porProd[c.producto_id]||[]).push(c); });
+    $('inv-prods').textContent = Object.keys(porProd).length;
+    $('inv-lista').innerHTML = Object.entries(porProd).map(([pid,arr])=>{
+      const p = prodById[pid];
+      const nombre = arr[0].descripcion || (p?(p.descripcion||p.nombre):'—');
+      const stockActual = p ? p.stockEf : '?';
+      // sugerido: suma de los "sumar" + último "nuevo" (o suma simple si no hay nuevo)
+      const nuevos = arr.filter(c=>c.modo==='nuevo');
+      const sumas  = arr.filter(c=>c.modo!=='nuevo');
+      let sugerido = nuevos.length ? Math.max(...nuevos.map(c=>+c.cantidad||0)) : 0;
+      sugerido += sumas.reduce((s,c)=>s+(+c.cantidad||0),0);
+      const conteosHTML = arr.map(c=>`
+        <div class="inv-conteo">
+          <div>
+            <span class="inv-c-cant">${c.cantidad}</span>
+            <span class="inv-c-modo ${c.modo}">${c.modo==='nuevo'?'nuevo':'sumar'}</span>
+            <span style="color:var(--muted)"> · ${c.empleado||'—'}</span>
+          </div>
+          <div class="inv-acts">
+            <button class="inv-ok" onclick="aprobarConteo(${c.id},${pid},${c.cantidad},'${c.modo}')">✓</button>
+            <button class="inv-no" onclick="rechazarConteo(${c.id})">✕</button>
+          </div>
+        </div>`).join('');
+      return `<div class="inv-prod">
+        <div class="inv-prod-head">
+          <div style="min-width:0">
+            <div class="inv-pn">${nombre}</div>
+            <div class="inv-pmeta">stock sistema: ${stockActual}</div>
+          </div>
+          <div class="inv-sugerido">${sugerido}<div style="font-size:10px;color:var(--muted);text-align:right">sugerido</div></div>
+        </div>
+        ${conteosHTML}
+        <button class="inv-aprobar-prod" onclick="aprobarProducto(${pid},${sugerido},[${arr.map(c=>c.id).join(',')}])">
+          Aprobar todo: poner stock = ${sugerido}
+        </button>
+      </div>`;
+    }).join('');
   }catch(e){
-    toast('Error al guardar: '+e.message, true);
-  }finally{
-    btn.disabled = false;
+    $('inv-lista').innerHTML = `<div class="empty"><div class="icon">⚠️</div><p>Error: ${e.message}<br>¿Creaste la tabla l2_inventario_conteos?</p></div>`;
   }
+}
+
+// Aprobar un conteo individual: escribe stock directo (reemplaza o suma según modo)
+async function aprobarConteo(cid, pid, cant, modo){
+  const p = prodById[pid];
+  let nuevoStock;
+  if(modo==='sumar'){ nuevoStock = (p?p.stockEf:0) + (+cant||0); }
+  else { nuevoStock = (+cant||0); }
+  if(!confirm(`Poner stock de "${p?(p.descripcion||p.nombre):pid}" en ${nuevoStock}?`)) return;
+  try{
+    await apiW(`/rest/v1/l2_productos?id=eq.${pid}`, 'PATCH',
+      {stock:nuevoStock, stock_actual:nuevoStock, pendiente_pos:1, pwa_edit_at:new Date().toISOString()});
+    await apiW(`/rest/v1/l2_inventario_conteos?id=eq.${cid}`, 'PATCH',
+      {estado:'aprobado', revisado_at:new Date().toISOString()});
+    if(p) p.stockEf = nuevoStock;
+    toast('✓ Stock actualizado a '+nuevoStock);
+    loadInventario();
+  }catch(e){ toast('Error: '+e.message, true); }
+}
+
+// Aprobar todos los conteos de un producto → stock = sugerido
+async function aprobarProducto(pid, sugerido, ids){
+  const p = prodById[pid];
+  if(!confirm(`Poner stock de "${p?(p.descripcion||p.nombre):pid}" en ${sugerido} y aprobar ${ids.length} conteo(s)?`)) return;
+  try{
+    await apiW(`/rest/v1/l2_productos?id=eq.${pid}`, 'PATCH',
+      {stock:sugerido, stock_actual:sugerido, pendiente_pos:1, pwa_edit_at:new Date().toISOString()});
+    await apiW(`/rest/v1/l2_inventario_conteos?id=in.(${ids.join(',')})`, 'PATCH',
+      {estado:'aprobado', revisado_at:new Date().toISOString()});
+    if(p) p.stockEf = sugerido;
+    toast('✓ Stock = '+sugerido+' ('+ids.length+' conteos aprobados)');
+    loadInventario();
+  }catch(e){ toast('Error: '+e.message, true); }
+}
+
+async function rechazarConteo(cid){
+  if(!confirm('¿Rechazar este conteo?')) return;
+  try{
+    await apiW(`/rest/v1/l2_inventario_conteos?id=eq.${cid}`, 'PATCH',
+      {estado:'rechazado', revisado_at:new Date().toISOString()});
+    toast('Conteo rechazado');
+    loadInventario();
+  }catch(e){ toast('Error: '+e.message, true); }
+}
+
+// ════════ TODO A CERO (clave maestra) ════════
+async function resetCero(){
+  const clave = prompt('CLAVE MAESTRA para poner TODO el stock en 0:');
+  if(clave===null) return;
+  const h = await hashPin(clave.trim());
+  if(h !== MAESTRA_HASH){ toast('Clave maestra incorrecta', true); return; }
+  if(!confirm('⚠ Esto pone el stock de TODOS los productos en 0 (Supabase y baja al POS). ¿Seguro?')) return;
+  if(!confirm('Última confirmación: ¿poner TODO el inventario en CERO?')) return;
+  try{
+    // PATCH masivo: todos los productos activos → stock 0 + marca para el POS
+    await apiW('/rest/v1/l2_productos?id=gt.0', 'PATCH',
+      {stock:0, stock_actual:0, pendiente_pos:1, pwa_edit_at:new Date().toISOString()});
+    PRODS.forEach(p=>p.stockEf=0);
+    toast('✓ Todo el stock quedó en 0. El POS lo bajará al sincronizar.');
+    loadInventario();
+  }catch(e){ toast('Error: '+e.message, true); }
 }
 
 // ── Auto-refresh de "Hoy" cada 60s si la pestaña está visible ──
