@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1117">
+<title>Inventario — PLATS Local 2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@700&display=swap');
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;
+  --accent:#bc8cff;--green:#3fb950;--red:#f85149;--yellow:#d29922;--blue:#58a6ff;
+  --text:#e6edf3;--muted:#8b949e;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+}
+/* ── Header ── */
+.top{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.top .t-brand{font-size:20px;font-weight:700}
+.top .t-brand span{color:var(--accent)}
+.top .t-right{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.t-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;
+  padding:5px 12px;font-family:'Space Mono',monospace;font-weight:700;color:var(--green)}
+.btn-lock{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer}
+
+/* ── Zona de scroll principal ── */
+.main{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+
+/* ── Buscador grande ── */
+.buscar-wrap{display:flex;gap:10px}
+.buscar{flex:1;background:var(--surface);border:2px solid var(--border);border-radius:14px;
+  padding:18px 16px;color:var(--text);font-family:'Space Mono',monospace;
+  font-size:24px;font-weight:700;outline:none;width:100%}
+.buscar:focus{border-color:var(--accent)}
+.buscar::placeholder{color:var(--muted);font-size:18px}
+.btn-cam{background:rgba(188,140,255,.15);border:2px solid var(--accent);color:var(--accent);
+  border-radius:14px;font-size:34px;width:76px;flex-shrink:0;cursor:pointer;display:flex;
+  align-items:center;justify-content:center}
+
+/* ── Resultados de búsqueda ── */
+.res{background:var(--surface);border:2px solid var(--border);border-radius:14px;
+  padding:18px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.res:active{border-color:var(--accent);background:var(--surface2)}
+.res-name{font-size:21px;font-weight:700;line-height:1.15}
+.res-meta{font-size:15px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:4px}
+.res-stock{font-family:'Space Mono',monospace;font-size:17px;font-weight:700;color:var(--blue);
+  white-space:nowrap;text-align:right}
+.res-stock small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+
+/* ── Panel de conteo (cuando eliges un producto) ── */
+.panel{background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:20px 16px}
+.panel-name{font-size:28px;font-weight:700;line-height:1.1;margin-bottom:4px}
+.panel-meta{font-size:15px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:16px}
+.panel-actual{display:flex;justify-content:space-between;align-items:center;
+  background:var(--surface2);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.panel-actual .lbl{font-size:15px;color:var(--muted)}
+.panel-actual .val{font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--blue)}
+
+.conteo-lbl{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+  text-align:center;margin-bottom:8px}
+.stepper{display:flex;align-items:stretch;gap:10px;margin-bottom:18px}
+.step-btn{width:74px;flex-shrink:0;background:var(--surface2);border:2px solid var(--border);
+  color:var(--text);font-size:40px;font-weight:700;border-radius:14px;cursor:pointer}
+.step-btn:active{background:var(--border)}
+.cant-input{flex:1;background:var(--bg);border:2px solid var(--accent);border-radius:14px;
+  color:var(--text);font-family:'Space Mono',monospace;font-size:52px;font-weight:700;
+  text-align:center;outline:none;width:100%;min-width:0}
+
+.acciones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acc-btn{border:none;border-radius:16px;padding:22px 10px;font-size:22px;font-weight:700;
+  cursor:pointer;font-family:'Space Grotesk',sans-serif;line-height:1.1}
+.acc-btn small{display:block;font-size:13px;font-weight:500;opacity:.85;margin-top:4px}
+.acc-sumar{background:var(--green);color:#04250f}
+.acc-nuevo{background:var(--blue);color:#04203f}
+.acc-btn:active{transform:scale(.97)}
+.btn-cancelar{width:100%;margin-top:12px;background:none;border:1px solid var(--border);
+  color:var(--muted);border-radius:12px;padding:12px;font-size:16px;cursor:pointer;
+  font-family:'Space Grotesk',sans-serif}
+
+/* ── Lista de lo enviado en esta sesión ── */
+.enviados-titulo{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+  margin:4px 2px}
+.env-row{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.env-name{font-size:17px;font-weight:600;line-height:1.15}
+.env-modo{font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px}
+.env-cant{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--green);white-space:nowrap}
+.env-modo.nuevo{color:var(--blue)}
+.env-modo.sumar{color:var(--green)}
+
+.vacio{text-align:center;padding:30px 20px;color:var(--muted)}
+.vacio .ic{font-size:48px;margin-bottom:10px}
+.vacio p{font-size:17px}
+.spin{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Scanner cámara ── */
+.scan{display:none;position:fixed;inset:0;background:#000;z-index:300;flex-direction:column}
+.scan video{flex:1;width:100%;object-fit:cover}
+.scan-bar{padding:18px;display:flex;justify-content:space-between;align-items:center;background:var(--surface)}
+.scan-bar span{font-size:17px;color:var(--muted)}
+.scan-close{background:rgba(248,81,73,.15);border:2px solid var(--red);color:var(--red);
+  border-radius:12px;padding:14px 24px;font-size:18px;font-weight:700;cursor:pointer;
+  font-family:'Space Grotesk',sans-serif}
+
+/* ── Toast ── */
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);
+  background:var(--surface2);border:2px solid var(--green);color:var(--green);
+  padding:16px 24px;border-radius:14px;font-size:18px;font-weight:700;z-index:400;
+  display:none;max-width:92%;text-align:center}
+.toast.err{border-color:var(--red);color:var(--red)}
+
+/* ── Lock ── */
+.lock{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px}
+.lock-brand{font-size:30px;font-weight:700}.lock-brand span{color:var(--accent)}
+.lock-sub{font-size:16px;color:var(--muted);text-align:center}
+.lock-inp{background:var(--surface2);border:2px solid var(--border);border-radius:14px;
+  padding:18px;color:var(--text);font-family:'Space Mono',monospace;font-size:34px;
+  letter-spacing:14px;text-align:center;width:240px;outline:none}
+.lock-inp:focus{border-color:var(--accent)}
+.lock-inp.mal{border-color:var(--red);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lock-btn{background:rgba(188,140,255,.15);border:2px solid var(--accent);color:var(--accent);
+  border-radius:14px;padding:16px 50px;font-size:19px;font-weight:700;cursor:pointer;
+  font-family:'Space Grotesk',sans-serif}
+.lock-err{font-size:15px;color:var(--red);min-height:18px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="t-brand">📦 <span>Inventario</span></div>
+  <div class="t-right">
+    <span class="t-badge" id="badge">0 enviados</span>
+    <button class="btn-lock" onclick="bloquear()" title="Salir">🔒</button>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <div class="buscar-wrap">
+    <input class="buscar" id="buscar" inputmode="search" autocomplete="off"
+           placeholder="Código o nombre…"
+           onkeydown="if(event.key==='Enter')buscar()" oninput="buscarVivo()">
+    <button class="btn-cam" onclick="abrirScanner()">📷</button>
+  </div>
+
+  <div id="zona"></div>
+
+  <div id="enviados-wrap" style="display:none">
+    <div class="enviados-titulo">Enviado en esta sesión</div>
+    <div id="enviados"></div>
+  </div>
+</div>
+
+<!-- Scanner -->
+<div class="scan" id="scan">
+  <video id="scan-video" playsinline muted></video>
+  <div class="scan-bar">
+    <span>Apunta al código…</span>
+    <button class="scan-close" onclick="cerrarScanner()">Cerrar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Lock -->
+<div class="lock" id="lock">
+  <div class="lock-brand">📦 <span>Inventario</span></div>
+  <div class="lock-sub">Local 2 — Plásticos<br>Ingresa el PIN</div>
+  <input class="lock-inp" id="lock-pin" type="password" inputmode="numeric" maxlength="8"
+         autocomplete="off" onkeydown="if(event.key==='Enter')verificarPin()">
+  <div class="lock-err" id="lock-err"></div>
+  <button class="lock-btn" onclick="verificarPin()">Entrar</button>
+</div>
+
+<script>
+// ════════ CONFIG ════════
+const URL_S = "https://ngobtpdhlqxvocesufbw.supabase.co";
+const KEY_S = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5nb2J0cGRobHF4dm9jZXN1ZmJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2MTQ1MjEsImV4cCI6MjA5NjE5MDUyMX0.EciHeMh0tMKwbznfLq7PbAaS-CHmS6wdPlAX_OE9WG4";
+
+// PIN por defecto: 1111.  Para cambiarlo: abre la consola (F12),
+// escribe  hashPin('NUEVO_PIN')  y pega el resultado aquí.
+const PIN_HASH = "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c";
+
+// ════════ UTILES ════════
+const $ = id => document.getElementById(id);
+const num = v => (v===null||v===undefined||v==='')?null:(isNaN(parseFloat(v))?null:parseFloat(v));
+function toast(msg, err){
+  const t=$('toast'); t.textContent=msg; t.className='toast'+(err?' err':''); t.style.display='block';
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display='none', 3000);
+}
+async function hashPin(pin){
+  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin)));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+window.hashPin = hashPin;
+
+async function api(path){
+  const r=await fetch(URL_S+path,{headers:{apikey:KEY_S,Authorization:"Bearer "+KEY_S}});
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function apiW(path,method,body){
+  const r=await fetch(URL_S+path,{method,
+    headers:{apikey:KEY_S,Authorization:"Bearer "+KEY_S,"Content-Type":"application/json",Prefer:"return=representation"},
+    body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();throw new Error(r.status+" "+t.substring(0,120));}
+  const txt=await r.text(); return txt?JSON.parse(txt):null;
+}
+
+// ════════ LOCK ════════
+async function verificarPin(){
+  const inp=$('lock-pin');
+  const h=await hashPin(inp.value.trim());
+  if(h===PIN_HASH){
+    localStorage.setItem('inv2_pin',h);
+    $('lock').style.display='none';
+    iniciar();
+  }else{
+    inp.value=''; inp.classList.remove('mal'); void inp.offsetWidth; inp.classList.add('mal');
+    $('lock-err').textContent='PIN incorrecto';
+    setTimeout(()=>$('lock-err').textContent='',2500);
+  }
+}
+function bloquear(){
+  localStorage.removeItem('inv2_pin');
+  $('lock').style.display='flex';
+  setTimeout(()=>$('lock-pin').focus(),100);
+}
+
+// ════════ DATOS ════════
+let PRODS=[], prodById={}, cargados=false;
+let enviados=[];           // {producto_id, descripcion, cantidad, modo}
+let seleccionado=null;     // producto en el panel
+
+async function cargarProductos(){
+  if(cargados) return true;
+  try{
+    PRODS=await api('/rest/v1/l2_productos?select=id,codigo_barra,codigo_interno,descripcion,nombre,stock_actual,stock,activo&limit=5000');
+    prodById={};
+    PRODS.forEach(p=>{
+      p.stockEf=num(p.stock_actual)??num(p.stock)??0;
+      p.txt=((p.descripcion||p.nombre||'')+' '+(p.codigo_interno||'')).toUpperCase();
+      prodById[p.id]=p;
+    });
+    cargados=true;
+    return true;
+  }catch(e){
+    toast('No pude cargar productos: '+e.message, true);
+    return false;
+  }
+}
+
+function nombreDe(p){ return p.descripcion||p.nombre||'—'; }
+
+// ════════ BÚSQUEDA ════════
+function filtrar(q){
+  q=(q||'').trim().toUpperCase();
+  if(!q) return [];
+  if(/^\d{5,}$/.test(q)){   // parece código de barras
+    return PRODS.filter(p=>(p.codigo_barra||'')===q||(p.codigo_barra||'').startsWith(q)||(p.codigo_interno||'')===q).slice(0,12);
+  }
+  const palabras=q.split(/\s+/);
+  return PRODS.filter(p=>p.activo!=0 && palabras.every(w=>p.txt.includes(w))).slice(0,12);
+}
+
+function buscarVivo(){
+  const q=$('buscar').value;
+  if(q.trim().length<2){ $('zona').innerHTML=''; return; }
+  renderResultados(filtrar(q));
+}
+function buscar(){
+  const q=$('buscar').value;
+  const res=filtrar(q);
+  // código exacto único → abre directo
+  if(res.length===1 && /^\d{5,}$/.test(q.trim())){ elegir(res[0].id); return; }
+  renderResultados(res);
+}
+
+function renderResultados(res){
+  if(!res.length){
+    $('zona').innerHTML='<div class="vacio"><div class="ic">🔍</div><p>Sin coincidencias</p></div>';
+    return;
+  }
+  $('zona').innerHTML=res.map(p=>`
+    <div class="res" onclick="elegir(${p.id})">
+      <div style="min-width:0">
+        <div class="res-name">${nombreDe(p)}</div>
+        <div class="res-meta">${p.codigo_barra||p.codigo_interno||'sin código'}</div>
+      </div>
+      <div class="res-stock">${p.stockEf}<small>en sistema</small></div>
+    </div>`).join('');
+}
+
+// ════════ PANEL DE CONTEO ════════
+function elegir(pid){
+  const p=prodById[pid]; if(!p) return;
+  seleccionado=p;
+  if(navigator.vibrate) navigator.vibrate(30);
+  $('buscar').value='';
+  $('zona').innerHTML=`
+    <div class="panel">
+      <div class="panel-name">${nombreDe(p)}</div>
+      <div class="panel-meta">${p.codigo_barra||p.codigo_interno||'sin código'}</div>
+      <div class="panel-actual">
+        <span class="lbl">Stock en sistema</span>
+        <span class="val">${p.stockEf}</span>
+      </div>
+      <div class="conteo-lbl">Cantidad contada</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="paso(-1)">−</button>
+        <input class="cant-input" id="cant" type="number" inputmode="decimal" value="1"
+               onfocus="this.select()">
+        <button class="step-btn" onclick="paso(1)">+</button>
+      </div>
+      <div class="acciones">
+        <button class="acc-btn acc-sumar" onclick="guardar('sumar')">➕ SUMAR<small>se añade a lo contado</small></button>
+        <button class="acc-btn acc-nuevo" onclick="guardar('nuevo')">📝 NUEVO<small>conteo nuevo</small></button>
+      </div>
+      <button class="btn-cancelar" onclick="cancelar()">Cancelar</button>
+    </div>`;
+  setTimeout(()=>{ const c=$('cant'); if(c){c.focus();c.select();} }, 60);
+}
+
+function paso(d){
+  const c=$('cant'); if(!c) return;
+  let v=parseFloat(c.value)||0; v+=d; if(v<0)v=0;
+  c.value=(v%1===0)?v:v.toFixed(2);
+}
+function cancelar(){ seleccionado=null; $('zona').innerHTML=''; $('buscar').focus(); }
+
+async function guardar(modo){
+  if(!seleccionado) return;
+  const cant=num($('cant').value);
+  if(cant===null || cant<0){ toast('Cantidad inválida', true); return; }
+
+  const fila={
+    producto_id: seleccionado.id,
+    descripcion: nombreDe(seleccionado),
+    cantidad: cant,
+    modo: modo,                 // 'sumar' o 'nuevo'
+    empleado: localStorage.getItem('inv2_emp') || 'empleado',
+    estado: 'pendiente'
+  };
+  // bloquear botones mientras guarda
+  document.querySelectorAll('.acc-btn').forEach(b=>b.disabled=true);
+  try{
+    await apiW('/rest/v1/l2_inventario_conteos','POST',[fila]);
+    enviados.unshift(fila);
+    if(navigator.vibrate) navigator.vibrate(60);
+    toast(`✓ ${modo==='sumar'?'Sumado':'Registrado'}: ${cant} de ${fila.descripcion}`);
+    renderEnviados();
+    cancelar();
+  }catch(e){
+    toast('Error al guardar: '+e.message, true);
+    document.querySelectorAll('.acc-btn').forEach(b=>b.disabled=false);
+  }
+}
+
+function renderEnviados(){
+  $('badge').textContent = enviados.length + ' enviados';
+  if(!enviados.length){ $('enviados-wrap').style.display='none'; return; }
+  $('enviados-wrap').style.display='block';
+  $('enviados').innerHTML = enviados.map(e=>`
+    <div class="env-row">
+      <div style="min-width:0">
+        <div class="env-name">${e.descripcion}</div>
+        <div class="env-modo ${e.modo}">${e.modo==='sumar'?'➕ sumar':'📝 nuevo'}</div>
+      </div>
+      <div class="env-cant">${e.cantidad}</div>
+    </div>`).join('');
+}
+
+// ════════ SCANNER ════════
+let scanStream=null, scanTimer=null;
+async function abrirScanner(){
+  if(!('BarcodeDetector' in window)){
+    toast('Tu teléfono no soporta cámara. Escribe el código.', true);
+    $('buscar').focus(); return;
+  }
+  const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf']});
+  $('scan').style.display='flex';
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const vid=$('scan-video'); vid.srcObject=scanStream; await vid.play();
+    scanTimer=setInterval(async()=>{
+      try{
+        const codes=await detector.detect(vid);
+        if(codes.length){
+          const code=codes[0].rawValue;
+          cerrarScanner();
+          if(navigator.vibrate) navigator.vibrate(120);
+          $('buscar').value=code; buscar();
+        }
+      }catch(e){}
+    },300);
+  }catch(e){ cerrarScanner(); toast('No se pudo abrir la cámara', true); }
+}
+function cerrarScanner(){
+  clearInterval(scanTimer); scanTimer=null;
+  if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; }
+  $('scan').style.display='none';
+}
+
+// ════════ ARRANQUE ════════
+async function iniciar(){
+  // pedir nombre del empleado una vez (para que el admin sepa quién contó)
+  if(!localStorage.getItem('inv2_emp')){
+    const n=prompt('¿Tu nombre? (para identificar el conteo)');
+    if(n && n.trim()) localStorage.setItem('inv2_emp', n.trim());
+  }
+  await cargarProductos();
+  $('buscar').focus();
+  renderEnviados();
+}
+
+if(localStorage.getItem('inv2_pin')===PIN_HASH){
+  $('lock').style.display='none'; iniciar();
+}else{
+  setTimeout(()=>$('lock-pin').focus(),100);
+}
+</script>
+</body>
+</html>
