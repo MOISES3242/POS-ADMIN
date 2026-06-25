@@ -93,7 +93,8 @@ body{
   padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .env-name{font-size:17px;font-weight:600;line-height:1.15}
 .env-modo{font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px}
-.env-cant{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--green);white-space:nowrap}
+.env-cant{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--green);white-space:nowrap;text-align:right}
+.env-cant small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 .env-modo.nuevo{color:var(--blue)}
 .env-modo.sumar{color:var(--green)}
 
@@ -158,7 +159,7 @@ body{
   <div id="zona"></div>
 
   <div id="enviados-wrap" style="display:none">
-    <div class="enviados-titulo">Enviado en esta sesión</div>
+    <div class="enviados-titulo">Cambios de esta sesión</div>
     <div id="enviados"></div>
   </div>
 </div>
@@ -241,7 +242,7 @@ function bloquear(){
 
 // ════════ DATOS ════════
 let PRODS=[], prodById={}, cargados=false;
-let enviados=[];           // {producto_id, descripcion, cantidad, modo}
+let enviados=[];           // {producto_id, descripcion, cantidad, modo, antes, despues}
 let seleccionado=null;     // producto en el panel
 
 async function cargarProductos(){
@@ -325,8 +326,8 @@ function elegir(pid){
         <button class="step-btn" onclick="paso(1)">+</button>
       </div>
       <div class="acciones">
-        <button class="acc-btn acc-sumar" onclick="guardar('sumar')">➕ SUMAR<small>se añade a lo contado</small></button>
-        <button class="acc-btn acc-nuevo" onclick="guardar('nuevo')">📝 NUEVO<small>conteo nuevo</small></button>
+        <button class="acc-btn acc-sumar" onclick="guardar('sumar')">➕ SUMAR<small>se añade al stock</small></button>
+        <button class="acc-btn acc-nuevo" onclick="guardar('nuevo')">📝 NUEVO<small>reemplaza el stock</small></button>
       </div>
       <button class="btn-cancelar" onclick="cancelar()">Cancelar</button>
     </div>`;
@@ -345,21 +346,44 @@ async function guardar(modo){
   const cant=num($('cant').value);
   if(cant===null || cant<0){ toast('Cantidad inválida', true); return; }
 
-  const fila={
-    producto_id: seleccionado.id,
-    descripcion: nombreDe(seleccionado),
-    cantidad: cant,
-    modo: modo,                 // 'sumar' o 'nuevo'
-    empleado: localStorage.getItem('inv2_emp') || 'empleado',
-    estado: 'pendiente'
-  };
+  const p = seleccionado;
+  const antes = num(p.stockEf) ?? 0;
+  // SUMAR = añade al stock actual ; NUEVO = reemplaza
+  const despues = (modo==='sumar') ? (antes + cant) : cant;
+
   // bloquear botones mientras guarda
   document.querySelectorAll('.acc-btn').forEach(b=>b.disabled=true);
   try{
-    await apiW('/rest/v1/l2_inventario_conteos','POST',[fila]);
-    enviados.unshift(fila);
+    // 1) Actualizar el STOCK directo en l2_productos y marcar para que baje al POS.
+    //    pendiente_pos=1 hace que el sync del POS lo aplique solo.
+    await apiW('/rest/v1/l2_productos?id=eq.'+p.id, 'PATCH', {
+      stock_actual: despues,
+      stock: despues,
+      pendiente_pos: 1,
+      pwa_edit_at: new Date().toISOString()
+    });
+
+    // 2) Dejar también el registro del conteo (historial de quién contó).
+    try{
+      await apiW('/rest/v1/l2_inventario_conteos','POST',[{
+        producto_id: p.id,
+        descripcion: nombreDe(p),
+        cantidad: cant,
+        modo: modo,
+        empleado: localStorage.getItem('inv2_emp') || 'empleado',
+        estado: 'aplicado'
+      }]);
+    }catch(e2){ /* el conteo es secundario; si falla, el stock ya quedó bien */ }
+
+    // 3) Reflejar en memoria y en la lista de cambios
+    p.stockEf = despues;
+    if(prodById[p.id]) prodById[p.id].stockEf = despues;
+    enviados.unshift({
+      producto_id: p.id, descripcion: nombreDe(p),
+      cantidad: cant, modo: modo, antes: antes, despues: despues
+    });
     if(navigator.vibrate) navigator.vibrate(60);
-    toast(`✓ ${modo==='sumar'?'Sumado':'Registrado'}: ${cant} de ${fila.descripcion}`);
+    toast(`✓ ${nombreDe(p)}: ${antes} → ${despues}`);
     renderEnviados();
     cancelar();
   }catch(e){
@@ -376,9 +400,9 @@ function renderEnviados(){
     <div class="env-row">
       <div style="min-width:0">
         <div class="env-name">${e.descripcion}</div>
-        <div class="env-modo ${e.modo}">${e.modo==='sumar'?'➕ sumar':'📝 nuevo'}</div>
+        <div class="env-modo ${e.modo}">${e.modo==='sumar'?'➕ sumó '+e.cantidad:'📝 nuevo'}</div>
       </div>
-      <div class="env-cant">${e.cantidad}</div>
+      <div class="env-cant">${e.despues}<small>antes ${e.antes}</small></div>
     </div>`).join('');
 }
 
