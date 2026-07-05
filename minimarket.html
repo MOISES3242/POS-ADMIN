@@ -300,13 +300,24 @@ function filtrar(q){
   return PRODS.filter(p=>p.activo!=0 && palabras.every(w=>p.txt.includes(w))).slice(0,12);
 }
 
-function buscarVivo(){
+async function buscarVivo(){
   const q=$('buscar').value;
   if(q.trim().length<2){ $('zona').innerHTML=''; return; }
+  if(!cargados){   // si la lista no bajo al abrir, reintentar aqui
+    $('zona').innerHTML='<div class="vacio"><div class="spin"></div><p>Cargando productos…</p></div>';
+    if(!await cargarProductos()){ 
+      $('zona').innerHTML='<div class="vacio"><div class="ic">📶</div><p>Sin internet. Revisa la señal y escribe de nuevo.</p></div>';
+      return;
+    }
+  }
   renderResultados(filtrar(q));
 }
-function buscar(){
+async function buscar(){
   const q=$('buscar').value;
+  if(!cargados && !(await cargarProductos())){
+    $('zona').innerHTML='<div class="vacio"><div class="ic">📶</div><p>Sin internet. Revisa la señal e intenta de nuevo.</p></div>';
+    return;
+  }
   const res=filtrar(q);
   // código exacto único → abre directo
   if(res.length===1 && /^\d{5,}$/.test(q.trim())){ elegir(res[0].id); return; }
