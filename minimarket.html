@@ -272,15 +272,27 @@ async function cargarProductos(){
   if(cargados) return true;
   try{
     // productos del MINIMARKET (espejo del POS)
-    PRODS=await api('/rest/v1/productos?select=id,codigo_barra,codigo_interno,nombre,stock,activo&limit=5000');
+    // Se descarga TODO por paginas de 1000 (sin tope), ordenado por id,
+    // para que ningun producto quede fuera aunque la tabla sea grande.
+    PRODS=[];
+    let offset=0;
+    for(let pag=0; pag<50; pag++){
+      const lote=await api('/rest/v1/productos?select=id,codigo_barra,codigo_interno,nombre,stock,activo'
+                           +'&order=id&limit=1000&offset='+offset);
+      PRODS=PRODS.concat(lote);
+      if(!lote || lote.length<1000) break;
+      offset+=1000;
+    }
+    // solo productos ACTIVOS (los inactivos no se cuentan)
+    PRODS=PRODS.filter(p=>p.activo!==false && p.activo!==0);
     prodById={};
     PRODS.forEach(p=>{
       p.stockEf=num(p.stock)??0;
       p.txt=((p.nombre||'')+' '+(p.codigo_interno||'')).toUpperCase();
       prodById[p.id]=p;
     });
-    cargados=true;
-    return true;
+    cargados=PRODS.length>0;
+    return cargados;
   }catch(e){
     toast('No pude cargar productos: '+e.message, true);
     return false;
