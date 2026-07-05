@@ -1,4 +1,4 @@
-<!DOCTYPE html> // inventario minimarket
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -136,6 +136,11 @@ body{
   border-radius:14px;padding:16px 50px;font-size:19px;font-weight:700;cursor:pointer;
   font-family:'Space Grotesk',sans-serif}
 .lock-err{font-size:15px;color:var(--red);min-height:18px}
+.nombres{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px}
+.btn-nombre{background:var(--surface2);border:2px solid var(--border);color:var(--text);
+  border-radius:14px;padding:18px;font-size:20px;font-weight:700;cursor:pointer;
+  font-family:'Space Grotesk',sans-serif}
+.btn-nombre:active{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -175,6 +180,13 @@ body{
 
 <div class="toast" id="toast"></div>
 
+<!-- Quien cuenta -->
+<div class="lock" id="quien-pantalla" style="display:none">
+  <div class="lock-brand">🛒 <span>Inventario</span></div>
+  <div class="lock-sub">¿Quién va a contar?</div>
+  <div class="nombres" id="lista-nombres"></div>
+</div>
+
 <!-- Lock -->
 <div class="lock" id="lock">
   <div class="lock-brand">🛒 <span>Inventario</span></div>
@@ -198,6 +210,11 @@ const KEY_S = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJl
 // PIN por defecto: 1111.  Para cambiarlo: abre la consola (F12),
 // escribe  hashPin('NUEVO_PIN')  y pega el resultado aquí.
 const PIN_HASH = "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c";
+
+// QUIEN PUEDE CONTAR: edita esta lista con los nombres reales.
+// Cada vez que se abre la app (o se toca el candado) hay que
+// elegir quien esta contando: ese nombre firma cada conteo.
+const NOMBRES = ["MOISES", "EMPLEADO 2", "EMPLEADO 3"];
 
 // ════════ UTILES ════════
 const $ = id => document.getElementById(id);
@@ -241,6 +258,7 @@ async function verificarPin(){
 }
 function bloquear(){
   localStorage.removeItem('inv1_pin');
+  sessionStorage.removeItem('inv1_emp');
   $('lock').style.display='flex';
   setTimeout(()=>$('lock-pin').focus(),100);
 }
@@ -385,9 +403,9 @@ async function guardar(modo){
         stock_anterior: antes,
         stock_nuevo: despues,
         diferencia: despues - antes,
-        usuario: localStorage.getItem('inv1_emp') || 'empleado',
+        usuario: sessionStorage.getItem('inv1_emp') || 'empleado',
         observacion: 'Conteo minimarket ('+modo+') por ' +
-                     (localStorage.getItem('inv1_emp') || 'empleado')
+                     (sessionStorage.getItem('inv1_emp') || 'empleado')
       });
     }catch(e2){ /* el registro es secundario; el stock ya quedó marcado */ }
 
@@ -454,15 +472,21 @@ function cerrarScanner(){
 }
 
 // ════════ ARRANQUE ════════
-async function iniciar(){
-  // pedir nombre del empleado una vez (queda en cada conteo)
-  if(!localStorage.getItem('inv1_emp')){
-    const n=prompt('¿Tu nombre? (para identificar el conteo)');
-    if(n && n.trim()) localStorage.setItem('inv1_emp', n.trim().toUpperCase());
-  }
+function elegirNombre(){
+  const cont = $('lista-nombres');
+  cont.innerHTML = NOMBRES.map(n =>
+    `<button class="btn-nombre" onclick="nombreElegido('${n}')">${n}</button>`).join('');
+  $('quien-pantalla').style.display = 'flex';
+}
+async function nombreElegido(n){
+  sessionStorage.setItem('inv1_emp', n);
+  $('quien-pantalla').style.display = 'none';
   await cargarProductos();
   $('buscar').focus();
   renderEnviados();
+}
+async function iniciar(){
+  elegirNombre();   // cada sesion elige quien cuenta
 }
 
 if(localStorage.getItem('inv1_pin')===PIN_HASH){
