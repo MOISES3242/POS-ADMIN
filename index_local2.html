@@ -25,7 +25,7 @@ body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-ser
 .stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 12px}
 .stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
 .stat-value{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;line-height:1}
-.stat-value.green{color:var(--green)}.stat-value.blue{color:var(--blue)}.stat-value.purple{color:var(--accent)}.stat-value.red{color:var(--red)}
+.stat-value.green{color:var(--green)}.stat-value.blue{color:var(--blue)}.stat-value.purple{color:var(--accent)}.stat-value.red{color:var(--red)}.stat-value.yellow{color:var(--yellow)}
 .stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
 .row{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px}
 .row:last-child{border-bottom:none}
@@ -87,15 +87,28 @@ select.finput{font-family:'Space Grotesk',sans-serif}
 .dia-sub{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
 .dia-total{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--green)}
 .tag-anulada{display:inline-block;background:rgba(248,81,73,.15);color:var(--red);font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;text-transform:uppercase}
+/* ── Selector de fecha (Ventas) ── */
+.fecha-nav{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.fn-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:10px 14px;font-size:16px;cursor:pointer;font-family:'Space Mono',monospace;flex-shrink:0}
+.fn-btn:active{border-color:var(--accent)}
+.fn-hoy{background:rgba(188,140,255,.15);border:1px solid var(--accent);color:var(--accent);border-radius:9px;padding:10px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;flex-shrink:0}
+/* ── Gráficas (Dashboard) ── */
+.chart{display:flex;align-items:flex-end;gap:2px;height:130px;padding:6px 0 2px}
+.chart .cbar{flex:1;border-radius:3px 3px 0 0;min-height:2px;cursor:pointer;position:relative}
+.cbar.v{background:linear-gradient(180deg,var(--accent),rgba(188,140,255,.25))}
+.cbar.u{background:linear-gradient(180deg,var(--green),rgba(63,185,80,.2))}
+.cbar.un{background:linear-gradient(180deg,var(--red),rgba(248,81,73,.2))}
+.cbar.hoy-mark{outline:1px solid var(--text)}
+.chart-eje{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:4px}
+.chart-max{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;text-align:right}
 /* ── Compras ── */
 .prod-result{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:8px}
 .prod-result:active{background:var(--surface2)}
 .prod-result:last-child{border-bottom:none}
 .pr-info{flex:1;min-width:0}
-.pr-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr-meta{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}
 .pr-costo{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--yellow);white-space:nowrap}
-.pr-edit{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer}
+.pr-editbtn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 9px;font-size:13px;cursor:pointer}
 .cart-line{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px}
 .cl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .cl-name{font-size:13px;font-weight:600;flex:1;min-width:0}
@@ -116,7 +129,8 @@ select.finput{font-family:'Space Grotesk',sans-serif}
 .scan-bar{padding:14px;display:flex;justify-content:space-between;align-items:center;background:var(--surface)}
 .scan-close{background:rgba(248,81,73,.15);border:1px solid var(--red);color:var(--red);border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif}
 .mini-form{background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:12px;margin-top:10px}
-.lock{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px}
+/* ── Pantalla de bloqueo ── */
+.lock{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px}
 .lock-brand{font-size:26px;font-weight:700}.lock-brand span{color:var(--accent)}
 .lock-sub{font-size:12px;color:var(--muted)}
 .lock-inp{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text);font-family:'Space Mono',monospace;font-size:26px;letter-spacing:12px;text-align:center;width:220px;outline:none}
@@ -124,10 +138,22 @@ select.finput{font-family:'Space Grotesk',sans-serif}
 .lock-inp.mal{border-color:var(--red);animation:shake .3s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .lock-btn{background:rgba(188,140,255,.15);border:1px solid var(--accent);color:var(--accent);border-radius:12px;padding:13px 40px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif}
-.lock-err{font-size:12px;color:var(--red);min-height:16px}
+.lock-err{font-size:12px;color:var(--red);min-height:16px;text-align:center;max-width:280px}
+.lock-email-inp{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:15px;width:260px;outline:none}
+.lock-email-inp:focus{border-color:var(--accent)}
+.lock-toggle{font-size:12px;color:var(--blue);cursor:pointer;text-decoration:underline;margin-top:4px}
 .btn-lock{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 6px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:var(--surface2);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:400;display:none;max-width:90%}
 .toast.err{border-color:var(--red);color:var(--red)}
+/* ── Gastos ── */
+.gasto-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)}
+.gasto-row:last-child{border-bottom:none}
+.g-info{flex:1;min-width:0}
+.g-desc{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-meta{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}
+.g-monto{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--red);white-space:nowrap}
+.g-del{color:var(--muted);background:none;border:none;font-size:16px;cursor:pointer;padding:0 4px}
+.tag-fijo{display:inline-block;background:rgba(88,166,255,.15);color:var(--blue);font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:5px;text-transform:uppercase}
 /* ── Editor de precios avanzado (P1-P7) ── */
 .pa-grid{display:grid;grid-template-columns:auto 1fr 70px 1fr;gap:6px;align-items:center;margin-bottom:6px}
 .pa-h{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:center}
@@ -184,28 +210,77 @@ select.finput{font-family:'Space Grotesk',sans-serif}
   <div class="header-sub" id="htime">—</div>
 </div>
 
-<!-- ════════ VENTAS HOY (en vivo) ════════ -->
+<!-- ════════ VENTAS (día seleccionable) ════════ -->
 <div id="page-hoy" class="page active">
+  <div class="fecha-nav">
+    <button class="fn-btn" onclick="cambiarDia(-1)">‹</button>
+    <input class="finput" type="date" id="v-fecha" onchange="setFecha(this.value)" style="text-align:center">
+    <button class="fn-btn" onclick="cambiarDia(1)">›</button>
+    <button class="fn-hoy" onclick="irHoy()">HOY</button>
+  </div>
+
   <div class="stat-grid">
-    <div class="stat-box"><div class="stat-label">Total del día</div><div class="stat-value green" id="h-total">—</div><div class="stat-sub" id="h-fecha">hoy</div></div>
+    <div class="stat-box"><div class="stat-label">Total del día</div><div class="stat-value green" id="h-total">—</div><div class="stat-sub" id="h-fecha">—</div></div>
     <div class="stat-box"><div class="stat-label">Transacciones</div><div class="stat-value blue" id="h-count">—</div><div class="stat-sub">ventas</div></div>
     <div class="stat-box"><div class="stat-label">Utilidad día</div><div class="stat-value green" id="h-util">—</div><div class="stat-sub" id="h-margen">estimada</div></div>
     <div class="stat-box"><div class="stat-label">Bajo costo</div><div class="stat-value red" id="h-bajo">—</div><div class="stat-sub">ítems con pérdida</div></div>
   </div>
 
   <div class="card" id="card-bajo" style="display:none;border-color:rgba(248,81,73,.5)">
-    <div class="card-title" style="color:var(--red)">⚠ Vendidos bajo el costo hoy</div>
+    <div class="card-title" style="color:var(--red)">⚠ Vendidos bajo el costo</div>
     <div id="bajo-costo"></div>
   </div>
 
   <div class="card">
-    <div class="card-title">Más vendidos hoy (por producto) <button class="btn-refresh" onclick="loadHoy()">↻</button></div>
-    <div id="top-prod"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+    <div class="card-title">Ventas del día (toca para ver productos y utilidad) <button class="btn-refresh" onclick="loadHoy()">↻</button></div>
+    <div class="filtros" style="margin-bottom:8px">
+      <input class="finput" type="text" id="v-filtro" placeholder="Filtrar por producto, cliente o #..." oninput="filtrarVentasDia()">
+    </div>
+    <div id="ventas-hoy"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+  </div>
+</div>
+
+<!-- ════════ DASHBOARD ════════ -->
+<div id="page-dash" class="page">
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-label">Ventas del mes</div><div class="stat-value green" id="d-ventas">—</div><div class="stat-sub" id="d-mes">—</div></div>
+    <div class="stat-box"><div class="stat-label">Utilidad del mes</div><div class="stat-value blue" id="d-util">—</div><div class="stat-sub" id="d-margen">—</div></div>
+    <div class="stat-box"><div class="stat-label">Gastos del mes</div><div class="stat-value red" id="d-gastos">—</div><div class="stat-sub" id="d-ngastos">—</div></div>
+    <div class="stat-box"><div class="stat-label">Utilidad neta</div><div class="stat-value yellow" id="d-neto">—</div><div class="stat-sub">utilidad − gastos</div></div>
   </div>
 
   <div class="card">
-    <div class="card-title">Ventas de hoy (toca para ver productos y utilidad)</div>
-    <div id="ventas-hoy"></div>
+    <div class="card-title">Evolución de ventas · últimos 30 días <button class="btn-refresh" onclick="loadDash()">↻</button></div>
+    <div class="chart-max" id="chv-max"></div>
+    <div class="chart" id="ch-ventas"></div>
+    <div class="chart-eje" id="chv-eje"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Utilidad acumulada · últimos 30 días</div>
+    <div class="chart-max" id="chu-max"></div>
+    <div class="chart" id="ch-util"></div>
+    <div class="chart-eje" id="chu-eje"></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px">Cada barra suma la utilidad de todos los días anteriores. Toca una barra para ver el valor.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Gastos (arriendo, sueldos, luz, transporte...)</div>
+    <div class="filtros">
+      <input class="finput" type="date" id="g-fecha" style="max-width:140px">
+      <input class="finput" type="text" id="g-desc" placeholder="Descripción del gasto">
+    </div>
+    <div class="filtros">
+      <input class="finput" type="number" inputmode="decimal" id="g-monto" placeholder="Monto $" step="0.01">
+      <label class="chk-row" style="margin:0;flex-shrink:0"><input type="checkbox" id="g-fijo"> Gasto fijo</label>
+      <button class="btn-buscar" onclick="guardarGasto()">Agregar</button>
+    </div>
+    <div id="gastos-lista"><div class="empty" style="padding:14px"><p>Sin gastos este mes</p></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Detalle por día · últimos 30 días</div>
+    <div id="hist-dias"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
   </div>
 </div>
 
@@ -267,14 +342,6 @@ select.finput{font-family:'Space Grotesk',sans-serif}
   </div>
 </div>
 
-<!-- ════════ HISTORIAL POR DÍA ════════ -->
-<div id="page-historial" class="page">
-  <div class="card">
-    <div class="card-title">Total por día (últimos 30 días) <button class="btn-refresh" onclick="loadHistorial()">↻</button></div>
-    <div id="hist-dias"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
-  </div>
-</div>
-
 <!-- Scanner cámara -->
 <div class="scan-overlay" id="scan-overlay">
   <video id="scan-video" playsinline muted></video>
@@ -286,14 +353,28 @@ select.finput{font-family:'Space Grotesk',sans-serif}
 
 <div class="toast" id="toast"></div>
 
-<!-- Pantalla de bloqueo -->
+<!-- Pantalla de bloqueo: PIN o correo+contraseña -->
 <div class="lock" id="lock" style="display:none">
   <div class="lock-brand">PLATS <span>Local 2</span></div>
-  <div class="lock-sub">Ingresa el PIN para continuar</div>
-  <input class="lock-inp" id="lock-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"
-         onkeydown="if(event.key==='Enter')verificarPin()">
+
+  <div id="lock-pin-zone" style="display:flex;flex-direction:column;align-items:center;gap:16px">
+    <div class="lock-sub">Ingresa el PIN para continuar</div>
+    <input class="lock-inp" id="lock-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"
+           onkeydown="if(event.key==='Enter')verificarPin()">
+    <button class="lock-btn" onclick="verificarPin()">Entrar</button>
+    <div class="lock-toggle" onclick="toggleLockMode()">Entrar con correo y contraseña</div>
+  </div>
+
+  <div id="lock-email-zone" style="display:none;flex-direction:column;align-items:center;gap:12px">
+    <div class="lock-sub">Correo y contraseña (Supabase)</div>
+    <input class="lock-email-inp" id="le-email" type="email" placeholder="correo@ejemplo.com" autocomplete="username">
+    <input class="lock-email-inp" id="le-pass" type="password" placeholder="Contraseña" autocomplete="current-password"
+           onkeydown="if(event.key==='Enter')loginEmail()">
+    <button class="lock-btn" onclick="loginEmail()">Entrar</button>
+    <div class="lock-toggle" onclick="toggleLockMode()">Entrar con PIN</div>
+  </div>
+
   <div class="lock-err" id="lock-err"></div>
-  <button class="lock-btn" onclick="verificarPin()">Entrar</button>
 </div>
 
 <!-- ════════ PRECIOS (editar) ════════ -->
@@ -337,19 +418,20 @@ select.finput{font-family:'Space Grotesk',sans-serif}
 </div>
 
 <div class="bottom-nav">
-  <div class="nav-item active" onclick="goTab('hoy',this)"><div class="nav-icon">💰</div>Hoy</div>
+  <div class="nav-item active" onclick="goTab('hoy',this)"><div class="nav-icon">💰</div>Ventas</div>
+  <div class="nav-item" onclick="goTab('dash',this)"><div class="nav-icon">📊</div>Dashboard</div>
   <div class="nav-item" onclick="goTab('buscar',this)"><div class="nav-icon">🔎</div>Buscar</div>
   <div class="nav-item" onclick="goTab('compras',this)"><div class="nav-icon">📦</div>Compras</div>
   <div class="nav-item" onclick="goTab('precios',this)"><div class="nav-icon">🏷️</div>Precios</div>
   <div class="nav-item" onclick="goTab('inventario',this)"><div class="nav-icon">📋</div>Inventario</div>
-  <div class="nav-item" onclick="goTab('historial',this)"><div class="nav-icon">📅</div>Por día</div>
 </div>
 
 <script>
-// ════════ PIN DE ACCESO ════════
+// ════════ ACCESO: PIN o correo+contraseña ════════
 // PIN por defecto: 2026 — para cambiarlo: abre la consola del navegador (F12),
 // escribe  hashPin('TU_NUEVO_PIN')  , copia el resultado y pégalo aquí abajo.
 const PIN_HASH = "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab";
+const SESION_DIAS = 7;   // cuántos días dura la sesión con correo
 
 async function hashPin(pin){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin)));
@@ -358,7 +440,7 @@ async function hashPin(pin){
 window.hashPin = hashPin;
 
 let appIniciada = false;
-function iniciarApp(){ if(!appIniciada){ appIniciada = true; loadHoy(); } }
+function iniciarApp(){ if(!appIniciada){ appIniciada = true; irHoy(); } }
 
 async function verificarPin(){
   const inp = document.getElementById('lock-pin');
@@ -373,8 +455,50 @@ async function verificarPin(){
     setTimeout(()=>document.getElementById('lock-err').textContent='', 2500);
   }
 }
+
+function toggleLockMode(){
+  const pz = document.getElementById('lock-pin-zone');
+  const ez = document.getElementById('lock-email-zone');
+  const pinVisible = pz.style.display !== 'none';
+  pz.style.display = pinVisible ? 'none' : 'flex';
+  ez.style.display = pinVisible ? 'flex' : 'none';
+  document.getElementById('lock-err').textContent = '';
+  setTimeout(()=>{ (pinVisible ? document.getElementById('le-email') : document.getElementById('lock-pin')).focus(); }, 100);
+}
+
+// Login con Supabase Auth (crea el usuario en Supabase → Authentication → Users → Add user)
+async function loginEmail(){
+  const email = document.getElementById('le-email').value.trim();
+  const pass  = document.getElementById('le-pass').value;
+  if(!email || !pass){ document.getElementById('lock-err').textContent = 'Escribe correo y contraseña'; return; }
+  document.getElementById('lock-err').textContent = 'Verificando...';
+  try{
+    const r = await fetch(URL_S + '/auth/v1/token?grant_type=password', {
+      method:'POST',
+      headers:{apikey:KEY_S, 'Content-Type':'application/json'},
+      body: JSON.stringify({email, password:pass})
+    });
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error_description || j.msg || 'Correo o contraseña incorrectos');
+    localStorage.setItem('plats2_sesion', JSON.stringify({email, exp: Date.now() + SESION_DIAS*24*3600*1000}));
+    document.getElementById('lock-err').textContent = '';
+    document.getElementById('lock').style.display = 'none';
+    iniciarApp();
+  }catch(e){
+    document.getElementById('lock-err').textContent = e.message;
+  }
+}
+
+function sesionEmailValida(){
+  try{
+    const s = JSON.parse(localStorage.getItem('plats2_sesion')||'null');
+    return s && s.exp > Date.now();
+  }catch(e){ return false; }
+}
+
 function bloquear(){
   localStorage.removeItem('plats2_pin');
+  localStorage.removeItem('plats2_sesion');
   document.getElementById('lock').style.display = 'flex';
   setTimeout(()=>document.getElementById('lock-pin').focus(), 100);
 }
@@ -388,11 +512,12 @@ async function api(path){
   return r.json();
 }
 async function apiW(path, method, body){
-  const r = await fetch(URL_S + path, {
+  const opts = {
     method,
-    headers:{apikey:KEY_S, Authorization:"Bearer "+KEY_S, "Content-Type":"application/json", Prefer:"return=representation"},
-    body: JSON.stringify(body)
-  });
+    headers:{apikey:KEY_S, Authorization:"Bearer "+KEY_S, "Content-Type":"application/json", Prefer:"return=representation"}
+  };
+  if(body !== undefined) opts.body = JSON.stringify(body);
+  const r = await fetch(URL_S + path, opts);
   if(!r.ok){ const t = await r.text(); throw new Error(r.status + " " + t.substring(0,140)); }
   const txt = await r.text();
   return txt ? JSON.parse(txt) : null;
@@ -420,11 +545,11 @@ function goTab(tab, el){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   $('page-'+tab).classList.add('active');
   el.classList.add('active');
-  ({hoy:loadHoy, historial:loadHistorial, compras:initCompras, precios:loadPrecios, inventario:loadInventario})[tab]?.();
+  ({hoy:loadHoy, dash:loadDash, compras:initCompras, precios:loadPrecios, inventario:loadInventario})[tab]?.();
 }
 
-// ════════ CATÁLOGO DE PRODUCTOS (para compras y para calcular utilidad) ════════
-let PRODS = [];           // lista completa
+// ════════ CATÁLOGO DE PRODUCTOS ════════
+let PRODS = [];
 let prodById = {}, prodByDesc = {};
 let prodsCargados = false;
 
@@ -434,7 +559,6 @@ async function loadProductos(force){
     PRODS = await api('/rest/v1/l2_productos?select=id,codigo_barra,codigo_interno,descripcion,nombre,costo,costo_actual,precio1,precio_1,precio_2,precio_3,precio_4,precio_5,precio_6,precio_7,p1_desde,p2_desde,p3_desde,p4_desde,p5_desde,p6_desde,p7_desde,stock,stock_actual,activo&limit=5000');
     prodById = {}; prodByDesc = {};
     PRODS.forEach(p=>{
-      // tu sync local llena costo_actual/precio_1/stock_actual; el dashboard usa costo/precio1
       p.costoEf  = num(p.costo_actual) ?? num(p.costo) ?? 0;
       p.precioEf = num(p.precio_1)     ?? num(p.precio1) ?? 0;
       p.stockEf  = num(p.stock_actual) ?? num(p.stock) ?? 0;
@@ -453,7 +577,6 @@ async function loadProductos(force){
 }
 
 // ════════ UTILIDAD por ítem ════════
-// Prioridad: costo_unit guardado en la venta → utilidad guardada → costo actual del catálogo
 function utilItem(d){
   const sub  = parseFloat(d.subtotal)||0;
   const cant = parseFloat(d.cantidad)||0;
@@ -491,7 +614,6 @@ function ventaHTML(v, detallesPorVenta){
     </div>`;
   }).join('');
 
-  // utilidad del comprobante: suma de ítems si hay; si no, lo que mande la venta
   let utilVenta = hayU ? sumU : num(v.utilidad_total);
   let utilHead = '<div class="vb-util nd">util s/d</div>';
   if(utilVenta !== null && !anulada){
@@ -504,7 +626,7 @@ function ventaHTML(v, detallesPorVenta){
     <div class="vb-head" onclick="this.parentElement.querySelector('.vb-items').classList.toggle('open')">
       <div>
         <div class="vb-nf">#${v.numero_factura||v.id}${anulada?'<span class="tag-anulada">Anulada</span>':''}</div>
-        <div class="vb-hora">${v.fecha||''} ${(v.hora||'').substring(0,8)} · ${v.forma_pago||''}</div>
+        <div class="vb-hora">${v.fecha||''} ${(v.hora||'').substring(0,8)} · ${v.forma_pago||''}${v.cliente?' · '+v.cliente:''}</div>
       </div>
       <div>
         <div class="vb-total ${anulada?'vb-anulada':''}" style="text-align:right">${fmt$(v.total)}</div>
@@ -525,13 +647,28 @@ async function detallesDe(ids){
   return map;
 }
 
-// ════════ HOY (en vivo) ════════
+// ════════ VENTAS DEL DÍA (con selector de fecha y filtro) ════════
+let fechaSel = hoyStr();
+let VENTAS_DIA = [], MAP_DIA = {};
+
+function cambiarDia(delta){
+  const d = new Date(fechaSel + 'T12:00:00');
+  d.setDate(d.getDate() + delta);
+  fechaSel = d.toISOString().substring(0,10);
+  $('v-fecha').value = fechaSel;
+  loadHoy();
+}
+function setFecha(v){ if(v){ fechaSel = v; loadHoy(); } }
+function irHoy(){ fechaSel = hoyStr(); $('v-fecha').value = fechaSel; loadHoy(); }
+
 async function loadHoy(){
   try{
     await loadProductos();
-    const fecha = hoyStr();
-    $('h-fecha').textContent = fecha;
-    const ventas = await api(`/rest/v1/l2_ventas?fecha=eq.${fecha}&select=*&order=id.desc&limit=300`);
+    $('v-fecha').value = fechaSel;
+    $('h-fecha').textContent = fechaSel === hoyStr() ? 'hoy · '+fechaSel : fechaSel;
+    $('ventas-hoy').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+
+    const ventas = await api(`/rest/v1/l2_ventas?fecha=eq.${fechaSel}&select=*&order=id.desc&limit=500`);
     const activas = ventas.filter(v=>v.anulada!=1);
     const total = activas.reduce((s,v)=>s+(parseFloat(v.total)||0),0);
 
@@ -540,10 +677,11 @@ async function loadHoy(){
 
     const ids = ventas.map(v=>v.id);
     const map = await detallesDe(ids);
+    VENTAS_DIA = ventas; MAP_DIA = map;
 
-    // Utilidad real del día + ítems bajo costo (sumando ítem por ítem)
+    // Utilidad real del día + alerta bajo costo (igual que antes)
     let utilDia = 0, hayUtil = false;
-    const bajoCosto = {};   // por producto
+    const bajoCosto = {};
     let nBajo = 0;
     activas.forEach(v=>{
       (map[v.id]||[]).forEach(d=>{
@@ -575,34 +713,26 @@ async function loadHoy(){
       $('card-bajo').style.display='none';
     }
 
-    // Más vendidos por producto
-    const porProd = {};
-    Object.entries(map).forEach(([vid, items])=>{
-      const v = ventas.find(x=>x.id==vid);
-      if(v && v.anulada==1) return;
-      items.forEach(d=>{
-        const k = d.descripcion||'—';
-        const u = utilItem(d);
-        porProd[k] = porProd[k]||{cant:0, monto:0, util:0, hayU:false};
-        porProd[k].cant  += parseFloat(d.cantidad)||0;
-        porProd[k].monto += parseFloat(d.subtotal)||0;
-        if(u.util!==null){ porProd[k].util += u.util; porProd[k].hayU = true; }
-      });
-    });
-    const top = Object.entries(porProd).sort((a,b)=>b[1].monto-a[1].monto).slice(0,15);
-    $('top-prod').innerHTML = top.length ? top.map(([n,s],i)=>{
-      const uTxt = s.hayU ? ` · util ${s.util>=0?'+':'−'}${fmt$(Math.abs(s.util))}` : '';
-      const uNeg = s.hayU && s.util < -0.001;
-      return `<div class="row"><div class="row-rank">${i+1}</div>
-       <div class="row-info"><div class="row-name">${n}</div><div class="row-meta" ${uNeg?'style="color:var(--red)"':''}>${s.cant} unid${uTxt}</div></div>
-       <div class="row-amount">${fmt$(s.monto)}</div></div>`;
-    }).join('') : '<div class="empty"><div class="icon">🛒</div><p>Sin ventas hoy</p></div>';
-
-    $('ventas-hoy').innerHTML = ventas.slice(0,50).map(v=>ventaHTML(v, map)).join('') ||
-      '<div class="empty"><p>Sin ventas hoy</p></div>';
+    filtrarVentasDia();
   }catch(e){
-    $('top-prod').innerHTML = `<div class="empty"><div class="icon">⚠️</div><p>Error: ${e.message}<br>¿Ya corriste el SQL de las tablas l2_?</p></div>`;
+    $('ventas-hoy').innerHTML = `<div class="empty"><div class="icon">⚠️</div><p>Error: ${e.message}<br>¿Ya corriste el SQL de las tablas l2_?</p></div>`;
   }
+}
+
+// Filtro por producto, cliente o número de comprobante
+function filtrarVentasDia(){
+  const q = ($('v-filtro').value||'').trim().toUpperCase();
+  let lista = VENTAS_DIA;
+  if(q){
+    lista = VENTAS_DIA.filter(v=>{
+      if(String(v.numero_factura||'').toUpperCase().includes(q)) return true;
+      if(String(v.cliente||'').toUpperCase().includes(q)) return true;
+      return (MAP_DIA[v.id]||[]).some(d=>(d.descripcion||'').toUpperCase().includes(q));
+    });
+  }
+  $('ventas-hoy').innerHTML = lista.length
+    ? lista.map(v=>ventaHTML(v, MAP_DIA)).join('')
+    : `<div class="empty"><div class="icon">🛒</div><p>${q?'Nada coincide con "'+q+'"':'Sin ventas ese día'}</p></div>`;
 }
 
 // ════════ BUSCAR con filtros ════════
@@ -639,42 +769,152 @@ async function buscarVentas(){
   }
 }
 
-// ════════ HISTORIAL POR DÍA ════════
-async function loadHistorial(){
+// ════════ DASHBOARD: evolución, utilidad acumulada, gastos ════════
+let gastosTablaOK = true;
+
+async function loadDash(){
   try{
-    const d = new Date(); d.setDate(d.getDate()-30);
-    const desde = d.toISOString().substring(0,10);
-    const ventas = await api(`/rest/v1/l2_ventas?fecha=gte.${desde}&anulada=eq.0&select=fecha,total,utilidad_total,id&order=fecha.desc&limit=3000`);
-    const dias = {};
+    const hoy = new Date();
+    const mesIni = hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-01';
+    const d30 = new Date(); d30.setDate(d30.getDate()-29);
+    const desde = d30.toISOString().substring(0,10);
+
+    const ventas = await api(`/rest/v1/l2_ventas?fecha=gte.${desde}&anulada=eq.0&select=fecha,total,utilidad_total&limit=8000`);
+
+    // Gastos del mes
+    let gastos = [];
+    try{
+      gastos = await api(`/rest/v1/l2_gastos?fecha=gte.${mesIni}&select=*&order=fecha.desc,id.desc`);
+      gastosTablaOK = true;
+    }catch(e){
+      gastosTablaOK = false;
+    }
+
+    // ── Resumen del mes ──
+    const ventasMes = ventas.filter(v=>(v.fecha||'')>=mesIni);
+    const totMes  = ventasMes.reduce((s,v)=>s+(parseFloat(v.total)||0),0);
+    const utilMes = ventasMes.reduce((s,v)=>s+(parseFloat(v.utilidad_total)||0),0);
+    const gasMes  = gastos.reduce((s,g)=>s+(parseFloat(g.monto)||0),0);
+    $('d-ventas').textContent = fmt$(totMes);
+    $('d-mes').textContent = 'desde '+mesIni;
+    $('d-util').textContent = fmt$(utilMes);
+    $('d-margen').textContent = totMes>0 ? 'margen '+Math.round(utilMes/totMes*100)+'%' : '—';
+    $('d-gastos').textContent = fmt$(gasMes);
+    $('d-ngastos').textContent = gastos.length+' gasto(s)';
+    const neto = utilMes - gasMes;
+    $('d-neto').textContent = fmt$(neto);
+    $('d-neto').className = 'stat-value ' + (neto>=0 ? 'yellow' : 'red');
+
+    // ── Series de 30 días ──
+    const dias = [];
+    for(let i=29;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i);
+      dias.push(d.toISOString().substring(0,10));
+    }
+    const porDia = {};
+    dias.forEach(f=>porDia[f]={total:0,util:0,count:0});
     ventas.forEach(v=>{
-      const f = v.fecha||'—';
-      dias[f] = dias[f]||{total:0,count:0,util:0};
-      dias[f].total += parseFloat(v.total)||0;
-      dias[f].util  += parseFloat(v.utilidad_total)||0;
-      dias[f].count++;
+      const f = v.fecha||'';
+      if(porDia[f]){
+        porDia[f].total += parseFloat(v.total)||0;
+        porDia[f].util  += parseFloat(v.utilidad_total)||0;
+        porDia[f].count++;
+      }
     });
-    const lista = Object.entries(dias).sort((a,b)=>b[0].localeCompare(a[0]));
-    $('hist-dias').innerHTML = lista.length ? lista.map(([f,s])=>
-      `<div class="dia-box">
+
+    // Gráfica 1: ventas por día
+    const vals = dias.map(f=>porDia[f].total);
+    const maxV = Math.max(...vals, 1);
+    $('chv-max').textContent = 'máx '+fmt$(maxV);
+    $('ch-ventas').innerHTML = dias.map((f,i)=>{
+      const h = Math.max(2, vals[i]/maxV*100);
+      const esHoy = f===hoyStr() ? ' hoy-mark' : '';
+      return `<div class="cbar v${esHoy}" style="height:${h}%" onclick="toast('${f}: ${fmt$(vals[i])} · ${porDia[f].count} ventas')"></div>`;
+    }).join('');
+    $('chv-eje').innerHTML = `<span>${dias[0].substring(5)}</span><span>${dias[15].substring(5)}</span><span>${dias[29].substring(5)}</span>`;
+
+    // Gráfica 2: utilidad ACUMULADA
+    let acum = 0;
+    const acums = dias.map(f=>{ acum += porDia[f].util; return acum; });
+    const maxU = Math.max(...acums.map(Math.abs), 1);
+    $('chu-max').textContent = 'acumulado 30d: '+fmt$(acum);
+    $('ch-util').innerHTML = dias.map((f,i)=>{
+      const h = Math.max(2, Math.abs(acums[i])/maxU*100);
+      const cls = acums[i]>=0 ? 'u' : 'un';
+      return `<div class="cbar ${cls}" style="height:${h}%" onclick="toast('${f}: acumulado ${fmt$(acums[i])}')"></div>`;
+    }).join('');
+    $('chu-eje').innerHTML = `<span>${dias[0].substring(5)}</span><span>${dias[15].substring(5)}</span><span>${dias[29].substring(5)}</span>`;
+
+    // Lista de gastos
+    renderGastos(gastos);
+
+    // Detalle por día (reemplaza la pestaña "Por día")
+    const lista = dias.slice().reverse().filter(f=>porDia[f].count>0);
+    $('hist-dias').innerHTML = lista.length ? lista.map(f=>{
+      const s = porDia[f];
+      return `<div class="dia-box">
         <div><div class="dia-fecha">${f}</div><div class="dia-sub">${s.count} ventas · util ${fmt$(s.util)}</div></div>
         <div class="dia-total">${fmt$(s.total)}</div>
-      </div>`
-    ).join('') : '<div class="empty"><p>Sin ventas registradas</p></div>';
+      </div>`;
+    }).join('') : '<div class="empty"><p>Sin ventas en los últimos 30 días</p></div>';
+
+    if(!$('g-fecha').value) $('g-fecha').value = hoyStr();
   }catch(e){
     $('hist-dias').innerHTML = `<div class="empty"><p>Error: ${e.message}</p></div>`;
   }
+}
+
+function renderGastos(gastos){
+  if(!gastosTablaOK){
+    $('gastos-lista').innerHTML = '<div class="empty" style="padding:14px"><p>Falta crear la tabla <b>l2_gastos</b> en Supabase.<br>Corre el SQL que te pasé y recarga.</p></div>';
+    return;
+  }
+  $('gastos-lista').innerHTML = gastos.length ? gastos.map(g=>
+    `<div class="gasto-row">
+      <div class="g-info">
+        <div class="g-desc">${g.descripcion}${g.fijo?'<span class="tag-fijo">Fijo</span>':''}</div>
+        <div class="g-meta">${g.fecha}</div>
+      </div>
+      <div class="g-monto">−${fmt$(g.monto)}</div>
+      <button class="g-del" onclick="borrarGasto(${g.id})">✕</button>
+    </div>`
+  ).join('') : '<div class="empty" style="padding:14px"><p>Sin gastos este mes. Agrega arriba el arriendo, sueldos, luz...</p></div>';
+}
+
+async function guardarGasto(){
+  const desc = $('g-desc').value.trim();
+  const m = parseFloat(String($('g-monto').value).replace(',','.'));
+  const f = $('g-fecha').value || hoyStr();
+  if(!desc || isNaN(m) || m<=0){ toast('Pon descripción y monto válido', true); return; }
+  try{
+    await apiW('/rest/v1/l2_gastos', 'POST', [{fecha:f, descripcion:desc.toUpperCase(), monto:+m.toFixed(2), fijo:$('g-fijo').checked}]);
+    toast('Gasto agregado: '+fmt$(m));
+    $('g-desc').value=''; $('g-monto').value=''; $('g-fijo').checked=false;
+    loadDash();
+  }catch(e){
+    if(String(e.message).startsWith('404')) toast('Falta la tabla l2_gastos — corre el SQL en Supabase', true);
+    else toast('Error: '+e.message, true);
+  }
+}
+
+async function borrarGasto(id){
+  if(!confirm('¿Borrar este gasto?')) return;
+  try{
+    await apiW(`/rest/v1/l2_gastos?id=eq.${id}`, 'DELETE');
+    toast('Gasto borrado');
+    loadDash();
+  }catch(e){ toast('Error: '+e.message, true); }
 }
 
 // ════════════════════════════════════════════
 //                COMPRAS
 // ════════════════════════════════════════════
 let carrito = [];
-let comprasCargadas = false;
 
 async function initCompras(){
   const ok = await loadProductos();
   if(!ok) toast('No pude cargar productos. ¿Corriste el SQL?', true);
-  if(!comprasCargadas){ loadCompras(); comprasCargadas = true; }
+  loadCompras();   // ← FIX: antes solo cargaba una vez por sesión; ahora refresca siempre
 }
 
 // ── Búsqueda de productos (local, instantánea) ──
@@ -706,7 +946,6 @@ function buscarProducto(){
   const q = $('c-buscar').value;
   const res = filtrarProds(q);
   renderResultados(res, q);
-  // si es un código y hay match exacto único → agrega directo (flujo escáner)
   if(res.length === 1 && /^\d{5,}$/.test(q.trim())){
     agregarAlCarrito(res[0].id);
     $('c-buscar').value=''; $('prod-resultados').innerHTML='';
@@ -728,7 +967,7 @@ function renderResultados(res, q){
         <div class="pr-meta">${p.codigo_barra||p.codigo_interno||'sin código'} · PVP ${fmt$(p.precioEf)}</div>
       </div>
       <div class="pr-costo">últ. costo ${fmt$(p.costoEf)}</div>
-      <button class="pr-edit" onclick="event.stopPropagation();editarCosto(${p.id})">✎</button>
+      <button class="pr-editbtn" onclick="event.stopPropagation();editarCosto(${p.id})">✎</button>
     </div>`).join('');
 }
 
@@ -741,7 +980,7 @@ async function editarCosto(pid){
   if(isNaN(c) || c < 0){ toast('Costo inválido', true); return; }
   try{
     await apiW(`/rest/v1/l2_productos?id=eq.${pid}`, 'PATCH',
-               {costo:c, costo_actual:c, pendiente_pos:1, pwa_edit_at:new Date().toISOString()});
+               {costo:c, costo_actual:c, pendiente_pos:1, pendiente_campos:'costo', pwa_edit_at:new Date().toISOString()});
     p.costoEf = c;
     toast(`Costo actualizado a ${fmt$(c)} (baja a la caja en minutos)`);
     buscarProductoVivo();
@@ -878,12 +1117,11 @@ async function guardarCompra(){
       subtotal: +(c.cantidad*c.costo).toFixed(2)
     })));
 
-    // actualizar costo del producto si está marcado
     if($('chk-costo').checked){
       for(const c of carrito){
         if(Math.abs(c.costo - c.costoAnterior) > 0.0001){
           await apiW(`/rest/v1/l2_productos?id=eq.${c.producto_id}`, 'PATCH',
-            {costo:c.costo, costo_actual:c.costo});
+            {costo:c.costo, costo_actual:c.costo, pendiente_pos:1, pendiente_campos:'costo', pwa_edit_at:new Date().toISOString()});
           const p = prodById[c.producto_id]; if(p) p.costoEf = c.costo;
         }
       }
@@ -903,6 +1141,7 @@ async function guardarCompra(){
 
 // ── Compras recientes ──
 async function loadCompras(){
+  $('compras-lista').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
   try{
     const compras = await api('/rest/v1/l2_compras?select=*&order=id.desc&limit=20');
     if(!compras.length){
@@ -977,8 +1216,8 @@ function cerrarScanner(){
 
 // ════════ PRECIOS — editor avanzado P1–P7 ════════
 const ETIQ = {1:'Unidad',2:'Nivel 2',3:'Nivel 3',4:'Nivel 4',5:'Nivel 5',6:'Nivel 6',7:'BULTO'};
-let papelera = null;           // {origen, precios:{1..7}, desde:{1..7}}
-let marcados = new Set();      // ids marcados para pegar
+let papelera = null;
+let marcados = new Set();
 
 async function loadPrecios(force){
   $('pr-lista').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando productos...</div>';
@@ -1049,7 +1288,6 @@ function renderPrecios(){
       </div>
     </div>`;
   }).join('');
-  // pintar % iniciales
   lista.forEach(p=>recalcPct(p.id));
 }
 
@@ -1068,7 +1306,7 @@ function recalcPct(id){
     if(m!==null){
       if(pv<costo) cls='err';
       else if(m<5) cls='warn';
-      if(prev!==null && pv>prev+0.005) cls='warn';   // orden invertido
+      if(prev!==null && pv>prev+0.005) cls='warn';
     } else cls='nd';
     el.textContent = txt; el.className='pa-pct '+cls;
     prev = pv;
@@ -1088,7 +1326,7 @@ function recalcularCosto(id){
     if(m===null) continue;
     $('pp-'+id+'-'+n).value = (nuevoCosto*(1+m/100)).toFixed(2);
   }
-  p.costoEf = nuevoCosto;   // para que el % se calcule sobre el nuevo
+  p.costoEf = nuevoCosto;
   recalcPct(id);
   toast('Recalculado. Revisa y pulsa Guardar.');
 }
@@ -1122,7 +1360,7 @@ async function pegarMarcados(){
   if(!marcados.size){ toast('Marca con ☑ los productos donde pegar', true); return; }
   const ids = [...marcados];
   if(!confirm(`Pegar precios de "${papelera.origen}" en ${ids.length} producto(s)?\n(El costo NO cambia.)`)) return;
-  const body = {pendiente_pos:1, pwa_edit_at:new Date().toISOString()};
+  const body = {pendiente_pos:1, pendiente_campos:'precios', pwa_edit_at:new Date().toISOString()};
   for(let n=1;n<=7;n++){
     if(papelera.precios[n]!==undefined) body['precio_'+n]=papelera.precios[n];
     if(papelera.desde[n]!==undefined)   body['p'+n+'_desde']=papelera.desde[n];
@@ -1144,8 +1382,10 @@ async function pegarMarcados(){
 
 async function guardarPrecio(id){
   const costo = num($('pcosto-'+id).value);
+  const campos = ['precios'];
   const body = { pendiente_pos:1, pwa_edit_at:new Date().toISOString() };
-  if(costo!==null && costo>=0){ body.costo=costo; body.costo_actual=costo; }
+  if(costo!==null && costo>=0){ body.costo=costo; body.costo_actual=costo; campos.push('costo'); }
+  body.pendiente_campos = campos.join(',');
   let p1=null;
   for(let n=1;n<=7;n++){
     const pv=num($('pp-'+id+'-'+n).value);
@@ -1153,7 +1393,7 @@ async function guardarPrecio(id){
     const dv=num($('pd-'+id+'-'+n).value);
     if(dv!==null) body['p'+n+'_desde']=dv;
   }
-  if(p1!==null) body.precio1=p1;   // alias del dashboard
+  if(p1!==null) body.precio1=p1;
   const btn=$('bs-'+id); btn.disabled=true;
   try{
     await apiW(`/rest/v1/l2_productos?id=eq.${id}`, 'PATCH', body);
@@ -1182,7 +1422,6 @@ async function loadInventario(){
       $('inv-lista').innerHTML='<div class="empty"><div class="icon">✅</div><p>No hay inventario pendiente</p></div>';
       return;
     }
-    // agrupar por producto
     const porProd={};
     conteos.forEach(c=>{ (porProd[c.producto_id]=porProd[c.producto_id]||[]).push(c); });
     $('inv-prods').textContent = Object.keys(porProd).length;
@@ -1190,7 +1429,6 @@ async function loadInventario(){
       const p = prodById[pid];
       const nombre = arr[0].descripcion || (p?(p.descripcion||p.nombre):'—');
       const stockActual = p ? p.stockEf : '?';
-      // sugerido: suma de los "sumar" + último "nuevo" (o suma simple si no hay nuevo)
       const nuevos = arr.filter(c=>c.modo==='nuevo');
       const sumas  = arr.filter(c=>c.modo!=='nuevo');
       let sugerido = nuevos.length ? Math.max(...nuevos.map(c=>+c.cantidad||0)) : 0;
@@ -1226,7 +1464,6 @@ async function loadInventario(){
   }
 }
 
-// Aprobar un conteo individual: escribe stock directo (reemplaza o suma según modo)
 async function aprobarConteo(cid, pid, cant, modo){
   const p = prodById[pid];
   let nuevoStock;
@@ -1235,7 +1472,7 @@ async function aprobarConteo(cid, pid, cant, modo){
   if(!confirm(`Poner stock de "${p?(p.descripcion||p.nombre):pid}" en ${nuevoStock}?`)) return;
   try{
     await apiW(`/rest/v1/l2_productos?id=eq.${pid}`, 'PATCH',
-      {stock:nuevoStock, stock_actual:nuevoStock, pendiente_pos:1, pwa_edit_at:new Date().toISOString()});
+      {stock:nuevoStock, stock_actual:nuevoStock, pendiente_pos:1, pendiente_campos:'stock', pwa_edit_at:new Date().toISOString()});
     await apiW(`/rest/v1/l2_inventario_conteos?id=eq.${cid}`, 'PATCH',
       {estado:'aprobado', revisado_at:new Date().toISOString()});
     if(p) p.stockEf = nuevoStock;
@@ -1244,13 +1481,12 @@ async function aprobarConteo(cid, pid, cant, modo){
   }catch(e){ toast('Error: '+e.message, true); }
 }
 
-// Aprobar todos los conteos de un producto → stock = sugerido
 async function aprobarProducto(pid, sugerido, ids){
   const p = prodById[pid];
   if(!confirm(`Poner stock de "${p?(p.descripcion||p.nombre):pid}" en ${sugerido} y aprobar ${ids.length} conteo(s)?`)) return;
   try{
     await apiW(`/rest/v1/l2_productos?id=eq.${pid}`, 'PATCH',
-      {stock:sugerido, stock_actual:sugerido, pendiente_pos:1, pwa_edit_at:new Date().toISOString()});
+      {stock:sugerido, stock_actual:sugerido, pendiente_pos:1, pendiente_campos:'stock', pwa_edit_at:new Date().toISOString()});
     await apiW(`/rest/v1/l2_inventario_conteos?id=in.(${ids.join(',')})`, 'PATCH',
       {estado:'aprobado', revisado_at:new Date().toISOString()});
     if(p) p.stockEf = sugerido;
@@ -1278,22 +1514,21 @@ async function resetCero(){
   if(!confirm('⚠ Esto pone el stock de TODOS los productos en 0 (Supabase y baja al POS). ¿Seguro?')) return;
   if(!confirm('Última confirmación: ¿poner TODO el inventario en CERO?')) return;
   try{
-    // PATCH masivo: todos los productos activos → stock 0 + marca para el POS
     await apiW('/rest/v1/l2_productos?id=gt.0', 'PATCH',
-      {stock:0, stock_actual:0, pendiente_pos:1, pwa_edit_at:new Date().toISOString()});
+      {stock:0, stock_actual:0, pendiente_pos:1, pendiente_campos:'stock', pwa_edit_at:new Date().toISOString()});
     PRODS.forEach(p=>p.stockEf=0);
     toast('✓ Todo el stock quedó en 0. El POS lo bajará al sincronizar.');
     loadInventario();
   }catch(e){ toast('Error: '+e.message, true); }
 }
 
-// ── Auto-refresh de "Hoy" cada 60s si la pestaña está visible ──
+// ── Auto-refresh de "Ventas" cada 60s solo si está viendo el día de hoy ──
 setInterval(()=>{
-  if(appIniciada && $('page-hoy').classList.contains('active') && !document.hidden) loadHoy();
+  if(appIniciada && $('page-hoy').classList.contains('active') && !document.hidden && fechaSel === hoyStr()) loadHoy();
 }, 60000);
 
-// ── Arranque: pedir PIN salvo sesión válida guardada ──
-if(localStorage.getItem('plats2_pin') === PIN_HASH){
+// ── Arranque: pedir acceso salvo sesión válida (PIN o correo) ──
+if(localStorage.getItem('plats2_pin') === PIN_HASH || sesionEmailValida()){
   iniciarApp();
 }else{
   document.getElementById('lock').style.display = 'flex';
