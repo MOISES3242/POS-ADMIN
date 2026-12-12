@@ -1,4 +1,4 @@
-<!DOCTYPE html>  pPRECIO COSTO precio p de guia para compra 
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -6,16 +6,17 @@
 <meta name="robots" content="noindex">
 <title>Lista de precios de compra</title>
 <style>
-  :root { --bg:#f5f6f8; --card:#fff; --txt:#1d2330; --sub:#6b7385; --line:#e3e6ec; --acc:#2563eb; }
+  :root { --bg:#f5f6f8; --card:#fff; --txt:#1d2330; --sub:#6b7385; --line:#e3e6ec; --acc:#2563eb; --ok:#15803d; --mal:#b91c1c; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--txt); }
   header { position:sticky; top:0; background:var(--card); border-bottom:1px solid var(--line); padding:10px 12px; z-index:2; }
   h1 { font-size:17px; margin:0 0 8px; }
-  .fila { display:flex; gap:8px; flex-wrap:wrap; }
+  .fila { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   input, select, button { font-size:16px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  #q { flex:1 1 220px; }
-  #prov { flex:1 1 160px; }
+  #q { flex:1 1 200px; }
+  #prov { flex:1 1 150px; }
   button { background:var(--acc); color:#fff; border:none; cursor:pointer; }
+  button.sec { background:#eef2ff; color:#3730a3; }
   button:disabled { opacity:.6; }
   .info { font-size:12px; color:var(--sub); margin-top:6px; }
   .lista { padding:8px 12px 40px; }
@@ -23,17 +24,31 @@
   .prod { font-weight:600; font-size:15px; }
   .precio { font-size:18px; font-weight:700; color:var(--acc); white-space:nowrap; }
   .meta { font-size:12.5px; color:var(--sub); margin-top:4px; line-height:1.5; }
-  .base { font-size:11px; padding:1px 6px; border-radius:6px; background:#eef2ff; color:#3730a3; margin-left:4px; }
-  .base.sin { background:#fef3c7; color:#92400e; }
   .cod { font-family: ui-monospace, Consolas, monospace; cursor:pointer; text-decoration:underline dotted; }
   .fila-top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .sube { color:var(--mal); font-weight:600; }
+  .baja { color:var(--ok); font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+  th, td { text-align:left; padding:5px 4px; border-top:1px solid var(--line); }
+  th { color:var(--sub); font-weight:600; font-size:12px; }
+  td.n, th.n { text-align:right; }
+  .hist { display:none; }
+  .item.abierto .hist { display:block; }
+  .base { font-size:11px; padding:1px 6px; border-radius:6px; background:#eef2ff; color:#3730a3; margin-left:4px; }
+  .base.sin { background:#fef3c7; color:#92400e; }
   #aviso { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:8px 14px; border-radius:8px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; }
   #aviso.on { opacity:1; }
   .vacio { text-align:center; color:var(--sub); padding:30px 0; }
   #login { max-width:320px; margin:18vh auto 0; text-align:center; padding:0 12px; }
   #login input { width:100%; text-align:center; font-size:22px; letter-spacing:8px; margin-bottom:10px; }
   #login button { width:100%; }
-  #error { color:#b91c1c; font-size:13px; min-height:18px; margin-top:8px; }
+  #error { color:var(--mal); font-size:13px; min-height:18px; margin-top:8px; }
+  #camara { position:fixed; inset:0; background:#000; z-index:10; display:none; flex-direction:column; }
+  #camara.on { display:flex; }
+  #camara video { flex:1; width:100%; object-fit:cover; }
+  #camara .barra { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#111827; color:#fff; font-size:14px; }
+  #camara .barra button { background:#374151; }
+  #camara .guia { position:absolute; left:8%; right:8%; top:42%; height:16%; border:2px solid #22c55e; border-radius:10px; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -49,17 +64,29 @@
   <h1>Lista de precios de compra</h1>
   <div class="fila">
     <input id="q" type="search" placeholder="Buscar: agu cie, codigo, proveedor" autocomplete="off">
-    <select id="prov"><option value="">Todos los proveedores</option></select>
+    <button id="btnCamara" class="sec" type="button">Escanear</button>
+  </div>
+  <div class="fila" style="margin-top:8px">
+    <select id="prov" style="flex:1 1 100%"><option value="">Todos los proveedores</option></select>
   </div>
   <div class="info" id="estado"></div>
 </header>
 <div class="lista" id="lista"></div>
 </div>
+
+<div id="camara">
+  <div class="barra"><span>Apunta al código de barras</span><button id="cerrarCamara" type="button">Cerrar</button></div>
+  <video id="video" playsinline muted></video>
+  <div class="guia"></div>
+</div>
 <div id="aviso"></div>
 
 <script>
 var FUNCION = "https://ngobtpdhlqxvocesufbw.supabase.co/functions/v1/precios-compra";
+var ZXING_URL = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
 var datos = [];
+var PIN = "";
+var abiertos = {};
 var COMBINADOS = /[̀-ͯ]/g;
 
 function norm(s) {
@@ -88,8 +115,10 @@ function aviso(t) {
   a.textContent = t;
   a.classList.add("on");
   clearTimeout(aviso._t);
-  aviso._t = setTimeout(function () { a.classList.remove("on"); }, 1400);
+  aviso._t = setTimeout(function () { a.classList.remove("on"); }, 1600);
 }
+
+/* ---------- entrada con PIN ---------- */
 
 function entrar() {
   var pin = document.getElementById("pin").value.trim();
@@ -107,6 +136,7 @@ function entrar() {
   }).then(function (res) {
     btn.disabled = false;
     if (!res.ok) { err.textContent = res.j.error || "PIN incorrecto"; return; }
+    PIN = pin;
     datos = res.j;
     document.getElementById("login").hidden = true;
     document.getElementById("app").hidden = false;
@@ -130,61 +160,204 @@ function llenarProveedores() {
   });
 }
 
+/* ---------- historico por producto ---------- */
+
+// Agrupa las lineas por producto (codigo de barras) y calcula el cambio
+// de precio contra la compra anterior del mismo producto, de cualquier proveedor.
+function agrupar(lineas) {
+  var grupos = {};
+  lineas.forEach(function (d) {
+    var clave = d.codigo_barra || ("sin-barra|" + (d.producto || ""));
+    if (!grupos[clave]) grupos[clave] = { clave: clave, producto: d.producto || "", codigo: d.codigo_barra || "", lineas: [] };
+    grupos[clave].lineas.push(d);
+  });
+  var lista = Object.keys(grupos).map(function (k) {
+    var g = grupos[k];
+    g.lineas.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; });
+    var previo = null;
+    g.lineas.forEach(function (l) {
+      l.cambio = (previo != null && previo.precio_unitario) ? ((l.precio_unitario - previo.precio_unitario) / previo.precio_unitario * 100) : null;
+      previo = l;
+    });
+    g.ultima = g.lineas[g.lineas.length - 1];
+    g.texto = norm(g.lineas.map(function (l) { return l.busqueda; }).join(" "));
+    return g;
+  });
+  lista.sort(function (a, b) { return a.ultima.fecha < b.ultima.fecha ? 1 : a.ultima.fecha > b.ultima.fecha ? -1 : 0; });
+  return lista;
+}
+
 function pintar() {
   var termino = norm(document.getElementById("q").value).trim();
   var palabras = termino.split(/\s+/).filter(Boolean);
   var prov = document.getElementById("prov").value;
   var lista = document.getElementById("lista");
 
-  var res = datos;
-  if (prov) res = res.filter(function (d) { return (d.proveedor || "(sin proveedor)") === prov; });
+  var base = datos;
+  if (prov) base = base.filter(function (d) { return (d.proveedor || "(sin proveedor)") === prov; });
+  var grupos = agrupar(base);
   if (palabras.length) {
-    res = res.filter(function (d) {
-      var txt = norm(d.busqueda);
-      return palabras.every(function (p) { return txt.indexOf(p) !== -1; });
+    grupos = grupos.filter(function (g) {
+      return palabras.every(function (p) { return g.texto.indexOf(p) !== -1 || norm(g.codigo).indexOf(p) !== -1; });
     });
   }
 
   document.getElementById("estado").textContent =
-    res.length + " de " + datos.length + " lineas. El precio ya incluye IVA cuando el producto lo tiene.";
+    grupos.length + " productos · " + base.length + " compras. Toca un producto para ver sus precios anteriores.";
 
-  if (!res.length) {
+  if (!grupos.length) {
     lista.innerHTML = '<div class="vacio">Sin resultados</div>';
     return;
   }
 
-  var LIMITE = 300;
-  var html = res.slice(0, LIMITE).map(function (d) {
-    var sinIva = !(Number(d.iva_pct) > 0);
-    var cod = d.codigo_barra || "";
-    return '<div class="item">' +
-      '<div class="fila-top"><div class="prod">' + esc(d.producto || "") + '</div>' +
-      '<div class="precio">' + dinero(d.precio_unitario) + '</div></div>' +
+  var LIMITE = 150;
+  var html = grupos.slice(0, LIMITE).map(function (g) {
+    var u = g.ultima;
+    var sinIva = !(Number(u.iva_pct) > 0);
+    var abierto = !!abiertos[g.clave];
+    var cambioTxt = "";
+    if (u.cambio != null) {
+      var clase = u.cambio > 0.05 ? "sube" : (u.cambio < -0.05 ? "baja" : "");
+      cambioTxt = ' <span class="' + clase + '">' + (u.cambio > 0 ? "+" : "") + u.cambio.toFixed(1) + "%</span>";
+    }
+    var filas = g.lineas.slice().reverse().map(function (l) {
+      var c = l.cambio == null ? "" : '<span class="' + (l.cambio > 0.05 ? "sube" : (l.cambio < -0.05 ? "baja" : "")) + '">' +
+        (l.cambio > 0 ? "+" : "") + l.cambio.toFixed(1) + "%</span>";
+      return "<tr><td>" + fechaVisible(l.fecha) + "</td><td>" + esc(l.proveedor || "-") + "</td>" +
+        '<td class="n">' + dinero(l.precio_unitario) + '</td><td class="n">' + c + "</td></tr>";
+    }).join("");
+    return '<div class="item' + (abierto ? " abierto" : "") + '" data-clave="' + esc(g.clave) + '">' +
+      '<div class="fila-top"><div class="prod">' + esc(g.producto) + '</div>' +
+      '<div class="precio">' + dinero(u.precio_unitario) + '</div></div>' +
       '<div class="meta">' +
-      '<span class="base ' + (sinIva ? "sin" : "") + '">' +
-      (sinIva ? "sin IVA" : "con IVA " + Number(d.iva_pct).toFixed(0) + "%") + '</span>' +
-      ' - ' + esc(d.proveedor || "(sin proveedor)") + ' - ' + fechaVisible(d.fecha) + '<br>' +
-      'Barras: ' + (cod ? '<span class="cod" data-cod="' + esc(cod) + '">' + esc(cod) + '</span>' : "-") +
-      ' - Cod. proveedor: ' + esc(d.codigo_proveedor || "-") +
-      ' - Cant.: ' + Number(d.cantidad || 0) +
-      '</div></div>';
+      '<span class="base ' + (sinIva ? "sin" : "") + '">' + (sinIva ? "sin IVA" : "con IVA " + Number(u.iva_pct).toFixed(0) + "%") + "</span>" +
+      " · última compra " + fechaVisible(u.fecha) + " · " + esc(u.proveedor || "-") + cambioTxt + "<br>" +
+      'Barras: ' + (g.codigo ? '<span class="cod" data-cod="' + esc(g.codigo) + '">' + esc(g.codigo) + "</span>" : "-") +
+      " · " + g.lineas.length + " compras</div>" +
+      '<div class="hist"><table><tr><th>Fecha</th><th>Proveedor</th><th class="n">Precio</th><th class="n">Cambio</th></tr>' +
+      filas + "</table></div></div>";
   }).join("");
-  if (res.length > LIMITE) html += '<div class="vacio">Mostrando ' + LIMITE + '. Escribe mas palabras para afinar.</div>';
+  if (grupos.length > LIMITE) html += '<div class="vacio">Mostrando ' + LIMITE + ". Escribe mas palabras para afinar.</div>";
   lista.innerHTML = html;
 }
 
 document.getElementById("lista").addEventListener("click", function (e) {
-  var el = e.target.closest ? e.target.closest(".cod") : null;
-  if (!el) return;
-  var cod = el.getAttribute("data-cod");
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(cod).then(function () { aviso("Codigo copiado: " + cod); },
-      function () { aviso("Codigo: " + cod); });
-  } else {
-    aviso("Codigo: " + cod);
+  var cod = e.target.closest ? e.target.closest(".cod") : null;
+  if (cod) {
+    var valor = cod.getAttribute("data-cod");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(valor).then(function () { aviso("Codigo copiado: " + valor); },
+        function () { aviso("Codigo: " + valor); });
+    } else {
+      aviso("Codigo: " + valor);
+    }
+    return;
   }
+  var item = e.target.closest ? e.target.closest(".item") : null;
+  if (!item) return;
+  var clave = item.getAttribute("data-clave");
+  abiertos[clave] = !abiertos[clave];
+  item.classList.toggle("abierto", !!abiertos[clave]);
 });
 
+/* ---------- escaner con la camara ---------- */
+
+var stream = null;
+var detector = null;
+var zxingReader = null;
+var escaneando = false;
+
+function cargarZXing() {
+  return new Promise(function (resolve, reject) {
+    if (window.ZXing) return resolve();
+    var s = document.createElement("script");
+    s.src = ZXING_URL;
+    s.onload = function () { resolve(); };
+    s.onerror = function () { reject(new Error("No se pudo cargar el lector")); };
+    document.head.appendChild(s);
+  });
+}
+
+function encontrado(codigo) {
+  if (!escaneando) return;
+  escaneando = false;
+  cerrarCamara();
+  document.getElementById("q").value = codigo;
+  pintar();
+  aviso("Leido: " + codigo);
+}
+
+function cerrarCamara() {
+  escaneando = false;
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+  if (zxingReader) {
+    try { zxingReader.reset(); } catch (_) {}
+    zxingReader = null;
+  }
+  var v = document.getElementById("video");
+  v.srcObject = null;
+  document.getElementById("camara").classList.remove("on");
+}
+
+function bucleDetector() {
+  var v = document.getElementById("video");
+  if (!escaneando) return;
+  detector.detect(v).then(function (codigos) {
+    if (codigos && codigos.length) return encontrado(codigos[0].rawValue);
+    setTimeout(bucleDetector, 250);
+  }).catch(function () { setTimeout(bucleDetector, 500); });
+}
+
+function abrirCamara() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    aviso("Este navegador no permite usar la camara. Escribe el codigo.");
+    return;
+  }
+  var overlay = document.getElementById("camara");
+  var v = document.getElementById("video");
+  overlay.classList.add("on");
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
+    .then(function (s) {
+      stream = s;
+      v.srcObject = s;
+      return v.play();
+    })
+    .then(function () {
+      escaneando = true;
+      if ("BarcodeDetector" in window) {
+        BarcodeDetector.getSupportedFormats().then(function (formatos) {
+          var usar = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"]
+            .filter(function (f) { return formatos.indexOf(f) !== -1; });
+          detector = new BarcodeDetector({ formats: usar.length ? usar : formatos });
+          bucleDetector();
+        }).catch(function () { usarZXing(v); });
+      } else {
+        usarZXing(v);
+      }
+    })
+    .catch(function (err) {
+      cerrarCamara();
+      aviso("No se pudo abrir la camara: " + (err && err.message ? err.message : "permiso denegado"));
+    });
+}
+
+function usarZXing(v) {
+  cargarZXing().then(function () {
+    zxingReader = new ZXing.BrowserMultiFormatReader();
+    zxingReader.decodeFromVideoElement(v, function (resultado) {
+      if (resultado) encontrado(resultado.getText());
+    });
+  }).catch(function () {
+    aviso("No se pudo cargar el lector de codigos. Escribe el codigo.");
+    cerrarCamara();
+  });
+}
+
+document.getElementById("btnCamara").addEventListener("click", abrirCamara);
+document.getElementById("cerrarCamara").addEventListener("click", cerrarCamara);
 document.getElementById("q").addEventListener("input", pintar);
 document.getElementById("prov").addEventListener("change", pintar);
 document.getElementById("entrar").addEventListener("click", entrar);
