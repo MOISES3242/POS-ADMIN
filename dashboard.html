@@ -55,6 +55,8 @@
   #aviso.on { opacity:1; }
   .gasto-fila { display:grid; grid-template-columns:70px 1fr 110px 100px 130px 130px 60px 34px; gap:6px; align-items:center; margin-bottom:6px; }
   .gasto-fila input, .gasto-fila select { width:100%; padding:7px 6px; font-size:14px; }
+  .gasto-fila.deu-fila { grid-template-columns:70px 1fr 110px 1.3fr 130px 34px; }
+  @media (max-width:760px) { .gasto-fila.deu-fila { grid-template-columns:1fr 1fr; } }
   @media (max-width:760px) { .gasto-fila { grid-template-columns:1fr 1fr; } .gasto-fila .x { justify-self:end; } }
 </style>
 </head>
@@ -95,6 +97,7 @@
     <button class="sec on" data-v="balance">Balance</button>
     <button class="sec" data-v="graficos">Gráficos</button>
     <button class="sec" data-v="rotacion">Rotación</button>
+    <button class="sec" data-v="deudas">Deudas</button>
     <button class="sec" data-v="gastos">Gastos fijos</button>
     <button class="sec" data-v="clave">Clave</button>
   </div>
@@ -107,6 +110,8 @@
     <div class="tiles" id="t-hoy"></div>
     <h2>Mercadería (inventario valorizado)</h2>
     <div class="tiles" id="t-inv"></div>
+    <h2>Deudas y patrimonio</h2>
+    <div class="tiles" id="t-deu"></div>
     <details class="card" id="revisar" style="margin-top:10px">
       <summary style="cursor:pointer;font-weight:600" id="rev-tit">Productos con costo para revisar</summary>
       <div class="info" style="margin:8px 0">Tienen stock y su <b>costo unitario es mayor que el precio de venta sin IVA</b>, o no tienen costo.
@@ -139,7 +144,7 @@
       <div class="graf" id="g-pat"></div>
     </div>
     <div class="card" id="c-inv">
-      <h2 style="margin-top:4px">Mercadería a costo (foto de cada día)</h2>
+      <h2 style="margin-top:4px">Mercadería a costo y patrimonio neto (foto de cada día)</h2>
       <div class="leyenda" id="ley-inv"></div>
       <div class="graf" id="g-inv"></div>
       <div class="info" id="inv-nota"></div>
@@ -153,6 +158,24 @@
     <h2>Plata parada: con stock y sin ninguna venta en el periodo</h2>
     <div class="info" style="margin-bottom:6px">Ordenado por el dinero que tiene guardado (stock × costo). Si un valor se ve exagerado, revise el costo o el stock de ese producto.</div>
     <div class="tabla"><table id="tabla-quietos"></table></div>
+  </section>
+
+  <!-- DEUDAS -->
+  <section id="v-deudas" class="oculto">
+    <h2>Cuentas por pagar a proveedores</h2>
+    <div class="info" style="margin-bottom:10px;line-height:1.5">
+      <b>L1 Mini market:</b> las facturas pendientes se leen solas del POS de L1 (no se editan aquí).<br>
+      <b>L2 Plásticos y deudas extra:</b> el POS de L2 no registra los pagos a proveedores, así que aquí se pone el <b>saldo real</b> de cada proveedor.
+      Cada vez que pague o reciba mercadería a crédito, actualice el saldo y toque Guardar.
+    </div>
+    <div class="tabla" style="margin-bottom:12px"><table id="tabla-deu-pos"></table></div>
+    <div class="info gasto-fila deu-fila" style="font-weight:600"><span>Local</span><span>Proveedor</span><span>Saldo $</span><span>Nota</span><span>Al día</span><span></span></div>
+    <div id="lista-deudas"></div>
+    <div class="fila" style="margin-top:10px">
+      <button class="sec" id="d-agregar">+ Agregar deuda</button>
+      <button id="d-guardar">Guardar deudas</button>
+    </div>
+    <div class="info" id="d-resumen" style="margin-top:12px"></div>
   </section>
 
   <!-- GASTOS FIJOS -->
@@ -193,7 +216,7 @@ const NOMBRE = { L1: "L1 Mini market", L2: "L2 Plásticos", T: "Los dos" };
 const COLOR = { L1: "var(--l1)", L2: "var(--l2)", T: "var(--tot)" };
 const $ = s => document.querySelector(s);
 let PIN = sessionStorage.getItem("dash_pin") || "";
-let DATOS = null, GASTOS = [];
+let DATOS = null, GASTOS = [], DEUDAS = [];
 
 const fmt = n => (n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt0 = n => (n < 0 ? "−" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("es-EC");
@@ -250,6 +273,7 @@ async function cargar(desdePin) {
       return false;
     }
     DATOS = r; GASTOS = r.gastos.map(g => ({ ...g }));
+    DEUDAS = (r.deudas?.lista || []).filter(d => d.origen === "manual").map(d => ({ ...d }));
     $("#actualizado").textContent = "Datos de las " + new Date(r.generado).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
     pintar();
     return true;
@@ -265,7 +289,7 @@ $("#local").onchange = () => pintar();
 // ── Pestañas ───────────────────────────────────────
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-  ["balance", "graficos", "rotacion", "gastos", "clave"].forEach(v => $("#v-" + v).classList.toggle("oculto", v !== b.dataset.v));
+  ["balance", "graficos", "rotacion", "deudas", "gastos", "clave"].forEach(v => $("#v-" + v).classList.toggle("oculto", v !== b.dataset.v));
   if (b.dataset.v === "graficos") pintarGraficos();
 });
 
@@ -337,6 +361,8 @@ function pintar() {
     tile("Punto de equilibrio diario", eqPer ? fmt0(eqPer) : "—", eqPer ? `venta con IVA por día para cubrir gastos fijos<br>usted vende ${fmt0(V / n)} por día` : "");
   pintarRotacion();
   pintarRevisar();
+  pintarDeudasTiles(inv);
+  pintarDeudas();
 
   // tabla
   const det = loc === "T";
@@ -358,6 +384,58 @@ function pintar() {
   pintarGastos();
   if (!$("#v-graficos").classList.contains("oculto")) pintarGraficos();
 }
+
+// ── Deudas ────────────────────────────────────────
+function pintarDeudasTiles(inv) {
+  const loc = $("#local").value, D = DATOS.deudas || { L1: 0, L2: 0 };
+  const locs = loc === "T" ? ["L1", "L2"] : [loc];
+  const deuda = locs.reduce((s, l) => s + (+D[l] || 0), 0);
+  const merc = locs.reduce((s, l) => s + (+inv[l].costo || 0), 0);
+  const rev = (DATOS.revisar || []).filter(r => locs.includes(r.local)).reduce((s, r) => s + +r.valor, 0);
+  const tile = (k, v, d, c) => `<div class="tile"><div class="k">${k}</div><div class="v ${c || ""}">${v}</div><div class="d">${d}</div></div>`;
+  $("#t-deu").innerHTML =
+    locs.map(l => tile(`<span class="dot" style="background:${COLOR[l]}"></span>Cuentas por pagar ${l}`, fmt0(+D[l] || 0),
+      l === "L1" ? "facturas pendientes del POS de L1" : "saldos puestos a mano (pestaña Deudas)", "neg")).join("") +
+    (locs.length > 1 ? tile("Cuentas por pagar total", fmt0(deuda), "lo que se debe a proveedores", "neg") : "") +
+    tile("Patrimonio neto", fmt0(merc - deuda), `mercadería a costo ${fmt0(merc)} − deudas ${fmt0(deuda)}` +
+      (rev ? `<br><span class="neg">ojo: ${fmt0(rev)} de la mercadería tiene costos para revisar</span>` : "") +
+      `<br>no incluye el efectivo en caja ni lo que le deben (fiados)`, cls(merc - deuda));
+}
+function pintarDeudas() {
+  const esc = s => String(s ?? "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const pos = (DATOS.deudas?.lista || []).filter(d => d.origen === "pos");
+  $("#tabla-deu-pos").innerHTML = `<tr><th>L1 · del POS</th><th>Saldo</th><th>Detalle</th></tr>` +
+    (pos.map(d => `<tr><td><span class="dot" style="background:${COLOR.L1}"></span>${esc(d.proveedor)}</td><td class="neg">${fmt(+d.saldo)}</td><td style="text-align:left">${esc(d.nota)}</td></tr>`).join("") || `<tr><td colspan="3">Sin facturas pendientes en L1</td></tr>`);
+  $("#lista-deudas").innerHTML = DEUDAS.map((d, i) => `<div class="gasto-fila deu-fila" data-i="${i}">
+    <select data-c="local_id"><option ${d.local_id === "L1" ? "selected" : ""}>L1</option><option ${d.local_id === "L2" ? "selected" : ""}>L2</option></select>
+    <input data-c="proveedor" value="${esc(d.proveedor)}" placeholder="Proveedor">
+    <input data-c="saldo" type="number" step="0.01" min="0" value="${esc(d.saldo)}">
+    <input data-c="nota" value="${esc(d.nota || "")}" placeholder="Nota">
+    <input data-c="actualizado" type="date" value="${esc(d.actualizado || "")}">
+    <button class="sec x" title="Quitar">✕</button></div>`).join("");
+  document.querySelectorAll("#lista-deudas .gasto-fila").forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelectorAll("[data-c]").forEach(inp => inp.onchange = () => {
+      DEUDAS[i][inp.dataset.c] = inp.value;
+      if (inp.dataset.c === "saldo") DEUDAS[i].actualizado = hoyStr();
+      resumenDeudas(); });
+    row.querySelector(".x").onclick = () => { DEUDAS.splice(i, 1); pintarDeudas(); };
+  });
+  resumenDeudas();
+}
+function resumenDeudas() {
+  const s = l => DEUDAS.filter(d => d.local_id === l).reduce((a, d) => a + (+d.saldo || 0), 0);
+  $("#d-resumen").innerHTML = `A mano: L1 <b>${fmt(s("L1"))}</b> · L2 <b>${fmt(s("L2"))}</b>. Más lo del POS de L1: <b>${fmt((DATOS.deudas?.lista || []).filter(d => d.origen === "pos").reduce((a, d) => a + +d.saldo, 0))}</b>.`;
+}
+$("#d-agregar").onclick = () => { DEUDAS.push({ local_id: "L2", proveedor: "", saldo: 0, nota: "", actualizado: hoyStr() }); pintarDeudas(); };
+$("#d-guardar").onclick = async () => {
+  $("#d-guardar").disabled = true;
+  try {
+    const r = await rpc("dash_deudas_guardar", { p_pin: PIN, p_deudas: DEUDAS, p_ip: "" });
+    if (!r.ok) return aviso(r.msg);
+    aviso("Deudas guardadas"); await cargar();
+  } catch (e) { aviso(e.message); } finally { $("#d-guardar").disabled = false; }
+};
 
 // ── Productos con costo para revisar ──────────────
 let ORDEN_REV = { c: "valor", d: -1 };
@@ -462,8 +540,10 @@ function pintarGraficos() {
   // inventario: fotos guardadas
   const fotos = DATOS.fotos || [];
   const fs = l => fotos.filter(f => l === "T" || f.local_id === l).reduce((m, f) => { m.set(f.fecha, (m.get(f.fecha) || 0) + +f.costo); return m; }, new Map());
-  const invSeries = locs.map(l => ({ nombre: nom(l), color: COLOR[l], puntos: [...fs(l)].sort().map(([x, y]) => ({ x, y })) }));
-  $("#ley-inv").innerHTML = ley(locs.map(l => [nom(l), COLOR[l]]));
+  const fsNeto = l => fotos.filter(f => (l === "T" || f.local_id === l) && f.deuda != null).reduce((m, f) => { m.set(f.fecha, (m.get(f.fecha) || 0) + (+f.costo) - (+f.deuda)); return m; }, new Map());
+  const invSeries = [{ nombre: "Mercadería " + nom(loc), color: COLOR[loc], puntos: [...fs(loc)].sort().map(([x, y]) => ({ x, y })) },
+                     { nombre: "Patrimonio neto " + nom(loc), color: "var(--bien)", puntos: [...fsNeto(loc)].sort().map(([x, y]) => ({ x, y })) }];
+  $("#ley-inv").innerHTML = ley([["Mercadería a costo", COLOR[loc]], ["Patrimonio neto (mercadería − deudas)", "var(--bien)"]]);
   grafico("#g-inv", invSeries, { alto: 200 });
   const nf = new Set(fotos.map(f => f.fecha)).size;
   $("#inv-nota").textContent = nf < 2 ? "La foto del inventario se guarda sola cada día que se abre esta página. La línea aparece desde el segundo día." : "";
