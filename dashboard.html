@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Balance diario · Locales</title>
+<style>
+  :root {
+    --bg:#f5f6f8; --card:#fff; --txt:#191919; --sub:#666; --line:#e3e6ec; --grid:#eef0f3;
+    --acc:#1d4e6f; --l1:#257de0; --l2:#f47230; --tot:#191919;
+    --bien:#15803d; --mal:#b91c1c;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); font-variant-numeric:tabular-nums; }
+  header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 12px; }
+  h1 { font-size:17px; margin:0; }
+  h2 { font-size:15px; margin:18px 0 8px; }
+  .fila { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .entre { justify-content:space-between; }
+  input, select, button { font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--txt); }
+  button { background:var(--acc); color:#fff; border:none; cursor:pointer; }
+  button.sec { background:#eef2f7; color:var(--acc); }
+  button.on { background:var(--acc); color:#fff; }
+  button:disabled { opacity:.6; }
+  .tabs { display:flex; gap:6px; margin-top:8px; overflow-x:auto; }
+  .tabs button { white-space:nowrap; }
+  main { padding:10px 12px 60px; max-width:1100px; margin:0 auto; }
+  .info { font-size:12px; color:var(--sub); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .tile .k { font-size:12px; color:var(--sub); }
+  .tile .v { font-size:22px; font-weight:700; margin-top:2px; }
+  .tile .d { font-size:12px; color:var(--sub); margin-top:3px; line-height:1.45; }
+  .pos { color:var(--bien); } .neg { color:var(--mal); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .tabla { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:6px 8px; border-top:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th { color:var(--sub); font-weight:600; font-size:12px; border-top:none; position:sticky; top:0; background:var(--card); }
+  td:first-child, th:first-child { text-align:left; }
+  tr.hoy td { background:#f3f8ff; font-weight:600; }
+  tr.tot td { font-weight:700; border-top:2px solid var(--txt); }
+  tr.fin td { border-bottom:2px solid #c9ced8; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .leyenda { display:flex; gap:14px; font-size:12.5px; color:var(--sub); margin:2px 0 6px; flex-wrap:wrap; }
+  svg { display:block; width:100%; height:auto; overflow:visible; }
+  svg text { font-size:11px; fill:var(--sub); }
+  .graf { position:relative; }
+  .tip { position:absolute; pointer-events:none; background:#191919; color:#fff; font-size:12px; padding:6px 8px; border-radius:6px; line-height:1.5; white-space:nowrap; display:none; z-index:3; }
+  #pinbox { max-width:300px; margin:60px auto; text-align:center; }
+  #pin { font-size:28px; letter-spacing:12px; text-align:center; width:180px; }
+  .oculto { display:none !important; }
+  #aviso { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:8px 14px; border-radius:8px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:9; }
+  #aviso.on { opacity:1; }
+  .gasto-fila { display:grid; grid-template-columns:70px 1fr 110px 100px 130px 130px 60px 34px; gap:6px; align-items:center; margin-bottom:6px; }
+  .gasto-fila input, .gasto-fila select { width:100%; padding:7px 6px; font-size:14px; }
+  @media (max-width:760px) { .gasto-fila { grid-template-columns:1fr 1fr; } .gasto-fila .x { justify-self:end; } }
+</style>
+</head>
+<body>
+
+<div id="pinbox">
+  <h1 style="margin-bottom:6px">Balance diario</h1>
+  <div class="info" style="margin-bottom:16px">Mini market (L1) y Plásticos (L2)</div>
+  <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="····">
+  <div style="margin-top:12px"><button id="entrar" style="width:180px">Entrar</button></div>
+  <div id="pinmsg" class="info" style="margin-top:12px;color:var(--mal)"></div>
+</div>
+
+<div id="app" class="oculto">
+<header>
+  <div class="fila entre">
+    <h1>Balance diario</h1>
+    <span class="info" id="actualizado"></span>
+  </div>
+  <div class="fila" style="margin-top:8px">
+    <input type="date" id="desde"> <input type="date" id="hasta">
+    <select id="rapido">
+      <option value="">Rango…</option>
+      <option value="mes">Este mes</option>
+      <option value="mesant">Mes anterior</option>
+      <option value="30">Últimos 30 días</option>
+      <option value="90">Últimos 90 días</option>
+      <option value="anio">Este año</option>
+    </select>
+    <select id="local">
+      <option value="T">Los dos locales</option>
+      <option value="L1">L1 Mini market</option>
+      <option value="L2">L2 Plásticos</option>
+    </select>
+    <button id="cargar">Actualizar</button>
+  </div>
+  <div class="tabs">
+    <button class="sec on" data-v="balance">Balance</button>
+    <button class="sec" data-v="graficos">Gráficos</button>
+    <button class="sec" data-v="rotacion">Rotación</button>
+    <button class="sec" data-v="gastos">Gastos fijos</button>
+    <button class="sec" data-v="clave">Clave</button>
+  </div>
+</header>
+
+<main>
+  <!-- BALANCE -->
+  <section id="v-balance">
+    <h2 id="t-hoy-tit">Hoy</h2>
+    <div class="tiles" id="t-hoy"></div>
+    <h2>Mercadería (inventario valorizado)</h2>
+    <div class="tiles" id="t-inv"></div>
+    <details class="card" id="revisar" style="margin-top:10px">
+      <summary style="cursor:pointer;font-weight:600" id="rev-tit">Productos con costo para revisar</summary>
+      <div class="info" style="margin:8px 0">Tienen stock y su <b>costo unitario es mayor que el precio de venta sin IVA</b>, o no tienen costo.
+        Casi siempre es el costo de la caja o del bulto puesto como si fuera de una unidad. Mientras no se corrijan, inflan la mercadería y la utilidad sale mal.
+        Toque un título para ordenar.</div>
+      <div class="tabla" style="max-height:480px;overflow:auto"><table id="tabla-revisar"></table></div>
+    </details>
+    <h2 id="t-per-tit">Periodo</h2>
+    <div class="tiles" id="t-per"></div>
+    <h2>Día por día</h2>
+    <div class="info" style="margin-bottom:6px">Ventas sin IVA − costo de lo vendido = utilidad bruta. Menos gastos fijos devengados = utilidad neta, que es lo que aumenta el patrimonio.</div>
+    <div class="tabla"><table id="tabla"></table></div>
+  </section>
+
+  <!-- GRÁFICOS -->
+  <section id="v-graficos" class="oculto">
+    <div class="card">
+      <h2 style="margin-top:4px">Ventas por día (con IVA)</h2>
+      <div class="leyenda" id="ley-ventas"></div>
+      <div class="graf" id="g-ventas"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:4px">Utilidad neta por día</h2>
+      <div class="info" id="ley-neta"></div>
+      <div class="graf" id="g-neta"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:4px">Aumento de patrimonio acumulado</h2>
+      <div class="leyenda" id="ley-pat"></div>
+      <div class="graf" id="g-pat"></div>
+    </div>
+    <div class="card" id="c-inv">
+      <h2 style="margin-top:4px">Mercadería a costo (foto de cada día)</h2>
+      <div class="leyenda" id="ley-inv"></div>
+      <div class="graf" id="g-inv"></div>
+      <div class="info" id="inv-nota"></div>
+    </div>
+  </section>
+
+  <!-- ROTACIÓN -->
+  <section id="v-rotacion" class="oculto">
+    <h2>Lo que más se vende en el periodo</h2>
+    <div class="tabla"><table id="tabla-top"></table></div>
+    <h2>Plata parada: con stock y sin ninguna venta en el periodo</h2>
+    <div class="info" style="margin-bottom:6px">Ordenado por el dinero que tiene guardado (stock × costo). Si un valor se ve exagerado, revise el costo o el stock de ese producto.</div>
+    <div class="tabla"><table id="tabla-quietos"></table></div>
+  </section>
+
+  <!-- GASTOS FIJOS -->
+  <section id="v-gastos" class="oculto">
+    <h2>Gastos fijos de cada local</h2>
+    <div class="info" style="margin-bottom:10px;line-height:1.5">
+      Cada día se carga una parte: un gasto <b>mensual</b> se divide para los días que tiene ese mes (31, 30 o 28),
+      así el mes siempre suma exacto lo que se paga. Un gasto <b>semanal</b> se divide para 7.
+      Si cambia un valor, ponga fecha "hasta" al viejo y agregue el nuevo con su fecha "desde", así no se cambia el pasado.
+    </div>
+    <div class="info gasto-fila" style="font-weight:600"><span>Local</span><span>Nombre</span><span>Cada</span><span>Monto $</span><span>Desde</span><span>Hasta</span><span>Activo</span><span></span></div>
+    <div id="lista-gastos"></div>
+    <div class="fila" style="margin-top:10px">
+      <button class="sec" id="g-agregar">+ Agregar gasto</button>
+      <button id="g-guardar">Guardar gastos</button>
+    </div>
+    <div class="info" id="g-resumen" style="margin-top:12px"></div>
+  </section>
+
+  <!-- CLAVE -->
+  <section id="v-clave" class="oculto">
+    <h2>Cambiar la clave de 4 dígitos</h2>
+    <div class="fila">
+      <input id="pin-nuevo" type="password" inputmode="numeric" maxlength="4" placeholder="Nueva">
+      <input id="pin-nuevo2" type="password" inputmode="numeric" maxlength="4" placeholder="Repetir">
+      <button id="cambiar">Cambiar</button>
+      <button class="sec" id="salir">Salir</button>
+    </div>
+  </section>
+</main>
+</div>
+<div id="aviso"></div>
+
+<script>
+const URL_S = "https://ngobtpdhlqxvocesufbw.supabase.co";
+const KEY_S = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5nb2J0cGRobHF4dm9jZXN1ZmJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2MTQ1MjEsImV4cCI6MjA5NjE5MDUyMX0.EciHeMh0tMKwbznfLq7PbAaS-CHmS6wdPlAX_OE9WG4";
+const NOMBRE = { L1: "L1 Mini market", L2: "L2 Plásticos", T: "Los dos" };
+const COLOR = { L1: "var(--l1)", L2: "var(--l2)", T: "var(--tot)" };
+const $ = s => document.querySelector(s);
+let PIN = sessionStorage.getItem("dash_pin") || "";
+let DATOS = null, GASTOS = [];
+
+const fmt = n => (n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt0 = n => (n < 0 ? "−" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("es-EC");
+const cls = n => n < 0 ? "neg" : "pos";
+const hoyStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const iso = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const fechaCorta = s => { const d = new Date(s + "T12:00"); return DIAS[d.getDay()] + " " + d.getDate() + " " + MESES[d.getMonth()]; };
+
+function aviso(t) { const a = $("#aviso"); a.textContent = t; a.classList.add("on"); clearTimeout(a._t); a._t = setTimeout(() => a.classList.remove("on"), 2600); }
+
+async function rpc(fn, args) {
+  const r = await fetch(URL_S + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { apikey: KEY_S, Authorization: "Bearer " + KEY_S, "Content-Type": "application/json" },
+    body: JSON.stringify(args)
+  });
+  if (!r.ok) throw new Error("Error " + r.status + ": " + (await r.text()).slice(0, 200));
+  return r.json();
+}
+
+// ── Rango de fechas ─────────────────────────────────
+function ponerRango(tipo) {
+  const h = new Date(); let d = new Date(), a = new Date();
+  if (tipo === "mes") d = new Date(h.getFullYear(), h.getMonth(), 1);
+  else if (tipo === "mesant") { d = new Date(h.getFullYear(), h.getMonth() - 1, 1); a = new Date(h.getFullYear(), h.getMonth(), 0); }
+  else if (tipo === "30") d.setDate(h.getDate() - 29);
+  else if (tipo === "90") d.setDate(h.getDate() - 89);
+  else if (tipo === "anio") d = new Date(h.getFullYear(), 0, 1);
+  $("#desde").value = iso(d); $("#hasta").value = iso(a);
+}
+
+// ── Ingreso ────────────────────────────────────────
+async function entrar(pin) {
+  $("#pinmsg").textContent = "";
+  $("#entrar").disabled = true;
+  try {
+    PIN = pin;
+    const ok = await cargar(true);
+    if (ok) { sessionStorage.setItem("dash_pin", pin); $("#pinbox").classList.add("oculto"); $("#app").classList.remove("oculto"); }
+  } finally { $("#entrar").disabled = false; }
+}
+$("#entrar").onclick = () => entrar($("#pin").value.trim());
+$("#pin").addEventListener("keyup", e => { if (e.key === "Enter" || $("#pin").value.length === 4) entrar($("#pin").value.trim()); });
+
+async function cargar(desdePin) {
+  $("#cargar").disabled = true;
+  try {
+    const r = await rpc("dash_ver", { p_pin: PIN, p_desde: $("#desde").value, p_hasta: $("#hasta").value, p_ip: "" });
+    if (!r.ok) {
+      if (r.pin) { sessionStorage.removeItem("dash_pin"); $("#app").classList.add("oculto"); $("#pinbox").classList.remove("oculto"); $("#pin").value = ""; $("#pinmsg").textContent = r.msg; }
+      else aviso(r.msg);
+      return false;
+    }
+    DATOS = r; GASTOS = r.gastos.map(g => ({ ...g }));
+    $("#actualizado").textContent = "Datos de las " + new Date(r.generado).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+    pintar();
+    return true;
+  } catch (e) {
+    if (desdePin) $("#pinmsg").textContent = "Sin conexión: " + e.message; else aviso("Sin conexión: " + e.message);
+    return false;
+  } finally { $("#cargar").disabled = false; }
+}
+$("#cargar").onclick = () => cargar();
+$("#rapido").onchange = e => { if (e.target.value) { ponerRango(e.target.value); e.target.value = ""; cargar(); } };
+$("#local").onchange = () => pintar();
+
+// ── Pestañas ───────────────────────────────────────
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  ["balance", "graficos", "rotacion", "gastos", "clave"].forEach(v => $("#v-" + v).classList.toggle("oculto", v !== b.dataset.v));
+  if (b.dataset.v === "graficos") pintarGraficos();
+});
+
+// ── Cálculos ───────────────────────────────────────
+const CAMPOS = ["n", "venta", "venta_iva", "costo", "bruta", "fijos", "neta", "sin_costo"];
+function porDia(local) {   // [{fecha, ...sumas}] para L1, L2 o T
+  const m = new Map();
+  for (const f of DATOS.dias) {
+    if (local !== "T" && f.local !== local) continue;
+    let x = m.get(f.fecha);
+    if (!x) { x = { fecha: f.fecha }; CAMPOS.forEach(c => x[c] = 0); m.set(f.fecha, x); }
+    CAMPOS.forEach(c => x[c] += +f[c] || 0);
+  }
+  const filas = [...m.values()].sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+  let acum = 0; filas.forEach(f => { acum += f.neta; f.patrimonio = acum; });
+  return filas;
+}
+const suma = (filas, c) => filas.reduce((s, f) => s + f[c], 0);
+
+// ── Balance ───────────────────────────────────────
+function pintar() {
+  if (!DATOS) return;
+  const loc = $("#local").value;
+  const inv = DATOS.inventario;
+  const invT = { costo: 0, costo_iva: 0, pvp: 0, items: 0, negativos: 0 };
+  ["L1", "L2"].forEach(l => Object.keys(invT).forEach(k => invT[k] += +inv[l][k] || 0));
+  const tileInv = (tit, x, color) => `<div class="tile"><div class="k">${color ? `<span class="dot" style="background:${color}"></span>` : ""}${tit}</div>
+      <div class="v">${fmt0(x.costo_iva)}</div>
+      <div class="d">con IVA · a costo sin IVA ${fmt0(x.costo)}<br>a precio de venta ${fmt0(x.pvp)}<br>${x.items} productos con stock${x.negativos ? ` · <span class="neg">${x.negativos} en negativo</span>` : ""}</div></div>`;
+  const revV = l => (DATOS.revisar || []).filter(r => l === "T" || r.local === l).reduce((s, r) => s + +r.valor, 0);
+  const tileInv0 = tileInv;
+  const tileInvR = (tit, x, color, l) => tileInv0(tit, x, color).replace("</div></div>", revV(l) ? `<br><span class="neg">${fmt0(revV(l))} en costos para revisar</span></div></div>` : "</div></div>");
+  $("#t-inv").innerHTML = (loc !== "L2" ? tileInvR("L1 Mini market", inv.L1, COLOR.L1, "L1") : "") +
+    (loc !== "L1" ? tileInvR("L2 Plásticos", inv.L2, COLOR.L2, "L2") : "") +
+    (loc === "T" ? tileInvR("Total mercadería", invT, "", "T") : "");
+
+  const filas = porDia(loc);
+  const hoy = hoyStr();
+  const fh = filas.find(f => f.fecha === hoy);
+  const dHoy = filas.filter(f => f.fecha <= hoy);
+  const n = dHoy.length || 1;
+  $("#t-per-tit").textContent = NOMBRE[loc] + " · del " + fechaCorta($("#desde").value) + " al " + fechaCorta($("#hasta").value);
+  const tile = (k, v, d, c) => `<div class="tile"><div class="k">${k}</div><div class="v ${c || ""}">${v}</div><div class="d">${d}</div></div>`;
+  const V = suma(filas, "venta_iva"), B = suma(filas, "bruta"), F = suma(filas, "fijos"), N = suma(filas, "neta"), S = suma(filas, "venta");
+  const pct = (a, b) => b ? (a / b * 100).toFixed(1) + "%" : "—";
+  const NV = suma(filas, "n"), C = suma(filas, "costo");
+  // Punto de equilibrio: venta diaria (con IVA) cuya utilidad bruta cubre los gastos fijos del día
+  const equilibrio = (fijosDia, bruta, venta, ventaIva) => (bruta > 0 && venta > 0) ? fijosDia / (bruta / venta) * (ventaIva / venta) : null;
+  const eqPer = equilibrio(F / Math.max(filas.length, 1), B, S, V);
+  const d0 = fh || dHoy[dHoy.length - 1];
+  if (d0) {
+    const eqHoy = equilibrio(d0.fijos, B, S, V);   // margen del periodo, gasto fijo de ese día
+    $("#t-hoy-tit").textContent = (d0.fecha === hoy ? "Hoy" : "Último día") + " · " + fechaCorta(d0.fecha) + " · " + NOMBRE[loc];
+    $("#t-hoy").innerHTML =
+      tile("1. ¿Cuánto vendí? Venta neta", fmt(d0.venta_iva), `con IVA, sin anuladas · sin IVA ${fmt(d0.venta)}<br>${d0.n} ventas`) +
+      tile("2. ¿Cuánto me quedó limpio? Utilidad neta", fmt(d0.neta), `bruta ${fmt(d0.bruta)} − gastos fijos ${fmt(d0.fijos)}`, cls(d0.neta)) +
+      tile("3. Margen neto", pct(d0.neta, d0.venta), `margen bruto ${pct(d0.bruta, d0.venta)}<br>sobre la venta sin IVA`, cls(d0.neta)) +
+      tile("Ticket promedio", d0.n ? fmt(d0.venta_iva / d0.n) : "—", "venta con IVA ÷ número de ventas") +
+      tile("Punto de equilibrio del día", eqHoy ? fmt0(eqHoy) : "—", eqHoy ? (d0.venta_iva >= eqHoy
+        ? `<span class="pos">vendió ${fmt0(d0.venta_iva - eqHoy)} por encima</span>` : `<span class="neg">le faltaron ${fmt0(eqHoy - d0.venta_iva)}</span>`) + "<br>venta con IVA para no perder ni ganar" : "");
+  } else { $("#t-hoy").innerHTML = ""; $("#t-hoy-tit").textContent = ""; }
+  $("#t-per").innerHTML =
+    tile("Venta neta", fmt0(V), `con IVA, sin anuladas · sin IVA ${fmt0(S)}<br>promedio ${fmt0(V / n)} por día · ${NV} ventas`) +
+    tile("Costo de venta", fmt0(C), "lo que costó lo que se vendió") +
+    tile("Utilidad bruta", fmt0(B), `margen bruto ${pct(B, S)}`) +
+    tile("Gastos fijos devengados", fmt0(F), `${fmt(F / Math.max(filas.length, 1))} por día`) +
+    tile("Utilidad neta", fmt0(N), `= aumento de patrimonio<br>margen neto ${pct(N, S)} · promedio ${fmt(N / n)} por día`, cls(N)) +
+    tile("Ticket promedio", NV ? fmt(V / NV) : "—", "venta con IVA ÷ número de ventas") +
+    tile("Punto de equilibrio diario", eqPer ? fmt0(eqPer) : "—", eqPer ? `venta con IVA por día para cubrir gastos fijos<br>usted vende ${fmt0(V / n)} por día` : "");
+  pintarRotacion();
+  pintarRevisar();
+
+  // tabla
+  const det = loc === "T";
+  let h = `<tr><th>Día</th>${det ? `<th><span class="dot" style="background:${COLOR.L1}"></span>L1</th><th><span class="dot" style="background:${COLOR.L2}"></span>L2</th>` : ""}<th>Ventas c/IVA</th><th>Ventas s/IVA</th><th>Costo</th><th>Ut. bruta</th><th>Gastos fijos</th><th>Ut. neta</th><th>Patrimonio +</th></tr>`;
+  const l1 = det ? new Map(porDia("L1").map(f => [f.fecha, f])) : null, l2 = det ? new Map(porDia("L2").map(f => [f.fecha, f])) : null;
+  filas.slice().reverse().forEach((f, i, arr) => {
+    if (f.fecha > hoy) return;
+    const finMes = i < arr.length - 1 && arr[i + 1].fecha.slice(0, 7) !== f.fecha.slice(0, 7);
+    h += `<tr class="${f.fecha === hoy ? "hoy" : ""}${finMes ? " fin" : ""}"><td>${fechaCorta(f.fecha)}</td>
+      ${det ? `<td>${fmt(l1.get(f.fecha).venta_iva)}</td><td>${fmt(l2.get(f.fecha).venta_iva)}</td>` : ""}
+      <td>${fmt(f.venta_iva)}</td><td>${fmt(f.venta)}</td><td>${fmt(f.costo)}</td><td>${fmt(f.bruta)}</td><td>${fmt(f.fijos)}</td>
+      <td class="${cls(f.neta)}">${fmt(f.neta)}</td><td class="${cls(f.patrimonio)}">${fmt(f.patrimonio)}</td></tr>`;
+  });
+  const vis = filas.filter(f => f.fecha <= hoy);
+  h += `<tr class="tot"><td>Total</td>${det ? `<td>${fmt(suma(porDia("L1").filter(f => f.fecha <= hoy), "venta_iva"))}</td><td>${fmt(suma(porDia("L2").filter(f => f.fecha <= hoy), "venta_iva"))}</td>` : ""}
+    <td>${fmt(suma(vis, "venta_iva"))}</td><td>${fmt(suma(vis, "venta"))}</td><td>${fmt(suma(vis, "costo"))}</td><td>${fmt(suma(vis, "bruta"))}</td><td>${fmt(suma(vis, "fijos"))}</td>
+    <td class="${cls(suma(vis, "neta"))}">${fmt(suma(vis, "neta"))}</td><td></td></tr>`;
+  $("#tabla").innerHTML = h;
+  pintarGastos();
+  if (!$("#v-graficos").classList.contains("oculto")) pintarGraficos();
+}
+
+// ── Productos con costo para revisar ──────────────
+let ORDEN_REV = { c: "valor", d: -1 };
+function pintarRevisar() {
+  const loc = $("#local").value;
+  const esc = t => String(t ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  const filas = (DATOS.revisar || []).filter(r => loc === "T" || r.local === loc);
+  const tot = filas.reduce((s, r) => s + +r.valor, 0);
+  $("#rev-tit").innerHTML = `⚠️ ${filas.length} productos con costo para revisar · <span class="neg">${fmt0(tot)}</span> de la mercadería <span class="info">(toque para ver la lista)</span>`;
+  $("#revisar").style.display = filas.length ? "" : "none";
+  const o = ORDEN_REV;
+  filas.sort((a, b) => { const x = a[o.c], y = b[o.c]; return (typeof x === "string" ? String(x).localeCompare(y) : (+x) - (+y)) * o.d; });
+  const cols = [["producto", "Producto"], ["stock", "Stock"], ["costo", "Costo unit. s/IVA"], ["costo_iva", "Costo unit. c/IVA"], ["pvp", "PVP unit."], ["valor", "Valor a costo"], ["motivo", "Motivo"]];
+  const n4 = v => (+v).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  $("#tabla-revisar").innerHTML = `<tr>${cols.map(([c, t]) => `<th data-c="${c}" style="cursor:pointer">${t}${o.c === c ? (o.d > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr>` +
+    filas.map(r => `<tr><td><span class="dot" style="background:${COLOR[r.local]}"></span>${esc(r.producto)}<div class="info">${esc(r.codigo || "")}</div></td>
+      <td>${(+r.stock).toLocaleString("es-EC")}</td><td>$${n4(r.costo)}</td><td>$${n4(r.costo_iva)}</td><td>$${n4(r.pvp)}</td>
+      <td class="neg">${fmt(+r.valor)}</td><td>${r.motivo}</td></tr>`).join("");
+  $("#tabla-revisar").querySelectorAll("th").forEach(th => th.onclick = () => {
+    ORDEN_REV = { c: th.dataset.c, d: ORDEN_REV.c === th.dataset.c ? -ORDEN_REV.d : (th.dataset.c === "producto" || th.dataset.c === "motivo" ? 1 : -1) };
+    pintarRevisar(); });
+}
+
+// ── Rotación ───────────────────────────────────────
+function pintarRotacion() {
+  const loc = $("#local").value, ok = r => loc === "T" || r.local === loc;
+  const esc = t => String(t ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  const tag = l => `<span class="dot" style="background:${COLOR[l]}"></span>`;
+  const top = (DATOS.top || []).filter(ok).sort((a, b) => b.venta - a.venta);
+  $("#tabla-top").innerHTML = `<tr><th>Producto</th><th>Cantidad</th><th>Venta s/IVA</th><th>Utilidad</th><th>Margen</th></tr>` +
+    (top.map(r => `<tr><td>${tag(r.local)}${esc(r.producto)}</td><td>${(+r.cant).toLocaleString("es-EC")}</td><td>${fmt(+r.venta)}</td><td class="${cls(+r.utilidad)}">${fmt(+r.utilidad)}</td><td>${r.venta ? (r.utilidad / r.venta * 100).toFixed(1) + "%" : "—"}</td></tr>`).join("") || `<tr><td colspan="5">Sin ventas en el periodo</td></tr>`);
+  const q = (DATOS.quietos || []).filter(ok).sort((a, b) => b.valor - a.valor);
+  $("#tabla-quietos").innerHTML = `<tr><th>Producto</th><th>Stock</th><th>Valor a costo</th><th>Última venta</th></tr>` +
+    (q.map(r => `<tr><td>${tag(r.local)}${esc(r.producto)}</td><td>${(+r.stock).toLocaleString("es-EC")}</td><td>${fmt(+r.valor)}</td><td>${r.ultima ? fechaCorta(r.ultima) : "nunca"}</td></tr>`).join("") || `<tr><td colspan="4">Todo lo que tiene stock se vendió en el periodo</td></tr>`);
+}
+
+// ── Gráficos (SVG sin librerías) ───────────────────
+function grafico(cont, series, opt = {}) {
+  // series: [{nombre, color, puntos:[{x:fecha, y}] , tipo:'linea'|'barra'}]
+  const el = $(cont); const W = Math.max(el.clientWidth, 300), H = opt.alto || 240;
+  const m = { t: 10, r: 12, b: 26, l: 58 };
+  const xs = [...new Set(series.flatMap(s => s.puntos.map(p => p.x)))].sort();
+  if (!xs.length) { el.innerHTML = `<div class="info">Sin datos en este rango.</div>`; return; }
+  const ys = series.flatMap(s => s.puntos.map(p => p.y));
+  let ymin = Math.min(0, ...ys), ymax = Math.max(0, ...ys); if (ymax === ymin) ymax = ymin + 1;
+  const paso = (() => { const r = (ymax - ymin) / 4, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 2.5, 5, 10].map(k => k * p).find(k => k >= r); })();
+  ymin = Math.floor(ymin / paso) * paso; ymax = Math.ceil(ymax / paso) * paso;
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const bw = iw / xs.length;
+  const X = i => m.l + bw * i + bw / 2, Y = v => m.t + ih - (v - ymin) / (ymax - ymin) * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let v = ymin; v <= ymax + 1e-9; v += paso) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? "#b8bec9" : "var(--grid)"}" stroke-width="1"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt0(v)}</text>`;
+  const cada = Math.ceil(xs.length / Math.floor(iw / 62));
+  xs.forEach((x, i) => { if (i % cada === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${new Date(x + "T12:00").getDate()} ${MESES[+x.slice(5, 7) - 1]}</text>`; });
+  const idx = new Map(xs.map((x, i) => [x, i]));
+  series.forEach(se => {
+    if (se.tipo === "barra") {
+      const w = Math.max(Math.min(bw - 2, 22), 1.5);
+      se.puntos.forEach(p => { const y0 = Y(0), y1 = Y(p.y), top = Math.min(y0, y1), hh = Math.max(Math.abs(y1 - y0), 0.5);
+        const col = typeof se.color === "function" ? se.color(p.y) : se.color;
+        const rr = Math.min(4, w / 2, hh);
+        s += p.y >= 0
+          ? `<path d="M${X(idx.get(p.x)) - w / 2},${top + hh} v${-(hh - rr)} q0,${-rr} ${rr},${-rr} h${w - 2 * rr} q${rr},0 ${rr},${rr} v${hh - rr} z" fill="${col}"/>`
+          : `<path d="M${X(idx.get(p.x)) - w / 2},${top} v${hh - rr} q0,${rr} ${rr},${rr} h${w - 2 * rr} q${rr},0 ${rr},${-rr} v${-(hh - rr)} z" fill="${col}"/>`; });
+    } else {
+      const d = se.puntos.map((p, j) => (j ? "L" : "M") + X(idx.get(p.x)).toFixed(1) + "," + Y(p.y).toFixed(1)).join("");
+      s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+  });
+  s += `<line id="cruz" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="#9aa1ad" stroke-dasharray="3 3" style="display:none"/>`;
+  s += `<g id="marcas"></g><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tip"></div>`;
+  el.innerHTML = s;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), cruz = svg.querySelector("#cruz"), marcas = svg.querySelector("#marcas");
+  const mapas = series.map(se => new Map(se.puntos.map(p => [p.x, p.y])));
+  const mover = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.floor((px * W / r.width - m.l) / bw)));
+    const x = xs[i];
+    cruz.setAttribute("x1", X(i)); cruz.setAttribute("x2", X(i)); cruz.style.display = "";
+    marcas.innerHTML = series.filter(se => se.tipo !== "barra").map((se, k) => mapas[series.indexOf(se)].has(x) ? `<circle cx="${X(i)}" cy="${Y(mapas[series.indexOf(se)].get(x))}" r="4.5" fill="${se.color}" stroke="#fff" stroke-width="2"/>` : "").join("");
+    tip.innerHTML = `<b>${fechaCorta(x)}</b><br>` + series.map((se, k) => mapas[k].has(x) ? `${se.nombre}: ${fmt(mapas[k].get(x))}` : "").filter(Boolean).join("<br>");
+    tip.style.display = "block";
+    const left = X(i) * r.width / W; tip.style.left = Math.min(Math.max(left - tip.offsetWidth / 2, 0), r.width - tip.offsetWidth) + "px"; tip.style.top = "0px";
+  };
+  svg.addEventListener("mousemove", mover); svg.addEventListener("touchmove", mover, { passive: true }); svg.addEventListener("touchstart", mover, { passive: true });
+  svg.addEventListener("mouseleave", () => { tip.style.display = "none"; cruz.style.display = "none"; marcas.innerHTML = ""; });
+}
+const ley = items => items.map(([n, c]) => `<span><span class="dot" style="background:${c}"></span>${n}</span>`).join("");
+
+function pintarGraficos() {
+  if (!DATOS) return;
+  const loc = $("#local").value, hoy = hoyStr();
+  const serie = (l, c) => porDia(l).filter(f => f.fecha <= hoy).map(f => ({ x: f.fecha, y: f[c] }));
+  const locs = loc === "T" ? ["L1", "L2", "T"] : [loc];
+  const nom = l => l === "T" ? "Total" : NOMBRE[l];
+  $("#ley-ventas").innerHTML = ley(locs.map(l => [nom(l), COLOR[l]]));
+  grafico("#g-ventas", locs.map(l => ({ nombre: nom(l), color: COLOR[l], puntos: serie(l, "venta_iva") })));
+  $("#ley-neta").innerHTML = `${nom(loc)} · barras verdes = ganó, rojas = perdió ese día (después de gastos fijos)`;
+  grafico("#g-neta", [{ nombre: "Utilidad neta", tipo: "barra", color: v => v < 0 ? "var(--mal)" : "var(--bien)", puntos: serie(loc, "neta") }]);
+  $("#ley-pat").innerHTML = ley(locs.map(l => [nom(l), COLOR[l]]));
+  grafico("#g-pat", locs.map(l => ({ nombre: nom(l), color: COLOR[l], puntos: serie(l, "patrimonio") })));
+  // inventario: fotos guardadas
+  const fotos = DATOS.fotos || [];
+  const fs = l => fotos.filter(f => l === "T" || f.local_id === l).reduce((m, f) => { m.set(f.fecha, (m.get(f.fecha) || 0) + +f.costo); return m; }, new Map());
+  const invSeries = locs.map(l => ({ nombre: nom(l), color: COLOR[l], puntos: [...fs(l)].sort().map(([x, y]) => ({ x, y })) }));
+  $("#ley-inv").innerHTML = ley(locs.map(l => [nom(l), COLOR[l]]));
+  grafico("#g-inv", invSeries, { alto: 200 });
+  const nf = new Set(fotos.map(f => f.fecha)).size;
+  $("#inv-nota").textContent = nf < 2 ? "La foto del inventario se guarda sola cada día que se abre esta página. La línea aparece desde el segundo día." : "";
+}
+window.addEventListener("resize", () => { if (!$("#v-graficos").classList.contains("oculto")) pintarGraficos(); });
+
+// ── Gastos fijos ───────────────────────────────────
+function pintarGastos() {
+  const esc = s => String(s ?? "").replace(/"/g, "&quot;");
+  $("#lista-gastos").innerHTML = GASTOS.map((g, i) => `<div class="gasto-fila" data-i="${i}">
+    <select data-c="local_id"><option ${g.local_id === "L1" ? "selected" : ""}>L1</option><option ${g.local_id === "L2" ? "selected" : ""}>L2</option></select>
+    <input data-c="nombre" value="${esc(g.nombre)}" placeholder="Arriendo, sueldo…">
+    <select data-c="periodicidad">${["mensual", "semanal", "diario"].map(p => `<option value="${p}" ${g.periodicidad === p ? "selected" : ""}>${p === "mensual" ? "mes" : p === "semanal" ? "semana" : "día"}</option>`).join("")}</select>
+    <input data-c="monto" type="number" step="0.01" min="0" value="${esc(g.monto)}">
+    <input data-c="desde" type="date" value="${esc(g.desde)}">
+    <input data-c="hasta" type="date" value="${esc(g.hasta || "")}">
+    <input data-c="activo" type="checkbox" ${g.activo ? "checked" : ""} style="width:auto">
+    <button class="sec x" title="Quitar">✕</button></div>`).join("");
+  document.querySelectorAll(".gasto-fila[data-i]").forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelectorAll("[data-c]").forEach(inp => inp.onchange = () => {
+      GASTOS[i][inp.dataset.c] = inp.type === "checkbox" ? inp.checked : inp.value; resumenGastos(); });
+    row.querySelector(".x").onclick = () => { GASTOS.splice(i, 1); pintarGastos(); };
+  });
+  resumenGastos();
+}
+function resumenGastos() {
+  const h = new Date(), dm = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate(), hoy = hoyStr();
+  const dia = l => GASTOS.filter(g => g.activo && g.local_id === l && g.desde <= hoy && (!g.hasta || g.hasta >= hoy))
+    .reduce((s, g) => s + (+g.monto || 0) / (g.periodicidad === "mensual" ? dm : g.periodicidad === "semanal" ? 7 : 1), 0);
+  $("#g-resumen").innerHTML = `Este mes tiene ${dm} días. Hoy se carga: L1 <b>${fmt(dia("L1"))}</b> · L2 <b>${fmt(dia("L2"))}</b> por día
+    (al mes ≈ L1 ${fmt0(dia("L1") * dm)} · L2 ${fmt0(dia("L2") * dm)}).`;
+}
+$("#g-agregar").onclick = () => { GASTOS.push({ local_id: "L1", nombre: "", periodicidad: "mensual", monto: 0, desde: hoyStr().slice(0, 8) + "01", hasta: "", activo: true }); pintarGastos(); };
+$("#g-guardar").onclick = async () => {
+  const malos = GASTOS.filter(g => g.nombre.trim() && !(+g.monto >= 0));
+  if (malos.length) return aviso("Revise los montos");
+  $("#g-guardar").disabled = true;
+  try {
+    const r = await rpc("dash_gastos_guardar", { p_pin: PIN, p_gastos: GASTOS, p_ip: "" });
+    if (!r.ok) return aviso(r.msg);
+    aviso("Gastos guardados"); await cargar();
+  } catch (e) { aviso(e.message); } finally { $("#g-guardar").disabled = false; }
+};
+
+// ── Clave ──────────────────────────────────────────
+$("#cambiar").onclick = async () => {
+  const a = $("#pin-nuevo").value.trim(), b = $("#pin-nuevo2").value.trim();
+  if (!/^\d{4}$/.test(a)) return aviso("La clave debe tener 4 dígitos");
+  if (a !== b) return aviso("Las dos claves no son iguales");
+  try {
+    const r = await rpc("dash_cambiar_pin", { p_pin: PIN, p_nuevo: a, p_ip: "" });
+    if (!r.ok) return aviso(r.msg);
+    PIN = a; sessionStorage.setItem("dash_pin", a); $("#pin-nuevo").value = $("#pin-nuevo2").value = ""; aviso("Clave cambiada");
+  } catch (e) { aviso(e.message); }
+};
+$("#salir").onclick = () => { sessionStorage.removeItem("dash_pin"); location.reload(); };
+
+// ── Inicio ─────────────────────────────────────────
+ponerRango("mes");
+if (PIN) entrar(PIN); else $("#pin").focus();
+</script>
+</body>
+</html>
