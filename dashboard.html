@@ -77,7 +77,12 @@
     <span class="info" id="actualizado"></span>
   </div>
   <div class="fila" style="margin-top:8px">
+    <button id="pasarAtras" title="Día anterior" style="width:auto">◀</button>
     <input type="date" id="desde"> <input type="date" id="hasta">
+    <button id="pasarAdelante" title="Día siguiente" style="width:auto">▶</button>
+    <button class="dia" data-dia="-2" style="width:auto">Anteayer</button>
+    <button class="dia" data-dia="-1" style="width:auto">Ayer</button>
+    <button class="dia" data-dia="0" style="width:auto">Hoy</button>
     <select id="rapido">
       <option value="">Rango…</option>
       <option value="mes">Este mes</option>
@@ -284,6 +289,24 @@ async function cargar(desdePin) {
 }
 $("#cargar").onclick = () => cargar();
 $("#rapido").onchange = e => { if (e.target.value) { ponerRango(e.target.value); e.target.value = ""; cargar(); } };
+
+// ── Flechas y días rápidos: mover el rango día por día ──
+const sumarDias = (s, n) => { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return iso(d); };
+const hoyISO = () => iso(new Date());
+function diaUnico(f) { $("#desde").value = f; $("#hasta").value = f; cargar(); }
+function moverRango(dir) {
+  const d = $("#desde").value, h = $("#hasta").value;
+  if (!d || !h) return;
+  const largo = Math.round((new Date(h + "T12:00") - new Date(d + "T12:00")) / 864e5) + 1;
+  const nuevoHasta = sumarDias(h, dir * largo);
+  if (dir > 0 && nuevoHasta > hoyISO()) return; // no pasar de hoy
+  $("#desde").value = sumarDias(d, dir * largo);
+  $("#hasta").value = nuevoHasta;
+  cargar();
+}
+$("#pasarAtras").onclick = () => moverRango(-1);
+$("#pasarAdelante").onclick = () => moverRango(1);
+document.querySelectorAll(".dia").forEach(b => b.onclick = () => diaUnico(sumarDias(hoyISO(), +b.dataset.dia)));
 $("#local").onchange = () => pintar();
 
 // ── Pestañas ───────────────────────────────────────
