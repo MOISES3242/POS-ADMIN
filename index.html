@@ -49,6 +49,23 @@
   #camara .barra { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:#111827; color:#fff; font-size:14px; }
   #camara .barra button { background:#374151; }
   #camara .guia { position:absolute; left:8%; right:8%; top:42%; height:16%; border:2px solid #22c55e; border-radius:10px; pointer-events:none; }
+  .tabs { display:flex; gap:6px; margin-bottom:8px; }
+  .tabs button { flex:1; background:#eef2ff; color:#3730a3; font-weight:600; }
+  .tabs button.on { background:var(--acc); color:#fff; }
+  .ped { display:flex; gap:10px; align-items:center; }
+  .ped .cuerpo { flex:1; min-width:0; }
+  .ped input[type=checkbox] { width:22px; height:22px; flex:none; }
+  .ped .cant { width:72px; text-align:center; font-weight:700; flex:none; }
+  .alerta { color:#92400e; font-weight:600; }
+  #pedido .lista { padding-bottom:120px; }
+  #pie { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--line); padding:8px 12px; z-index:3; }
+  #pie b { display:block; margin-bottom:6px; font-size:14px; }
+  #pie button { flex:1; }
+  #hoja { display:none; }
+  @media print {
+    body > *:not(#hoja) { display:none !important; }
+    #hoja { display:block; font-size:13px; }
+  }
 </style>
 </head>
 <body>
@@ -60,6 +77,11 @@
 </div>
 
 <div id="app" hidden>
+<div class="tabs" style="padding:10px 12px 0;margin:0">
+  <button type="button" id="tabPrecios" class="on">Precios</button>
+  <button type="button" id="tabPedidos">Pedidos</button>
+</div>
+<div id="precios">
 <header>
   <h1>Lista de precios de compra</h1>
   <div class="fila">
@@ -73,6 +95,36 @@
 </header>
 <div class="lista" id="lista"></div>
 </div>
+
+<div id="pedido" hidden>
+<header>
+  <h1>Pedido: qué deberíamos comprar</h1>
+  <div class="fila">
+    <select id="pProv" style="flex:1 1 180px"></select>
+    <select id="pUbi" style="flex:1 1 150px"></select>
+  </div>
+  <div class="fila" style="margin-top:8px">
+    <select id="pDias" style="flex:1 1 140px">
+      <option value="3">Para 3 días</option><option value="7" selected>Para 1 semana</option>
+      <option value="15">Para 15 días</option><option value="30">Para 1 mes</option>
+    </select>
+    <select id="pBase" style="flex:1 1 170px">
+      <option value="84" selected>Según 12 semanas</option><option value="28">Según 4 semanas</option>
+    </select>
+    <input id="pQ" type="search" placeholder="Marca o producto" autocomplete="off" style="flex:1 1 150px">
+  </div>
+  <label class="info" style="display:block"><input id="pTodos" type="checkbox"> Ver también lo que no hace falta</label>
+  <div class="info" id="pEstado"></div>
+</header>
+<div class="lista" id="pLista"></div>
+<div id="pie"><b id="pTotal"></b>
+  <div class="fila"><button type="button" id="pWhats">WhatsApp</button>
+  <button type="button" id="pCopiar" class="sec">Copiar</button>
+  <button type="button" id="pImprimir" class="sec">Imprimir</button></div>
+</div>
+</div>
+</div>
+<div id="hoja"></div>
 
 <div id="camara">
   <div class="barra"><span>Apunta al código de barras</span><button id="cerrarCamara" type="button">Cerrar</button></div>
@@ -355,6 +407,149 @@ function usarZXing(v) {
     cerrarCamara();
   });
 }
+
+/* ---------- pedidos ---------- */
+
+var FUNCION_PEDIDOS = "https://ngobtpdhlqxvocesufbw.supabase.co/functions/v1/pedidos-compra";
+var ped = null;          // datos de la nube
+var puesto = {};         // id -> cantidad escrita a mano
+var sacado = {};         // id -> true si se quito del pedido
+var visibles = [];
+function $(id) { return document.getElementById(id); }
+
+function pestana(pedidos) {
+  $("precios").hidden = pedidos;
+  $("pedido").hidden = !pedidos;
+  $("tabPrecios").className = pedidos ? "" : "on";
+  $("tabPedidos").className = pedidos ? "on" : "";
+  window.scrollTo(0, 0);
+  if (pedidos && !ped) cargarPedidos();
+}
+
+function cargarPedidos() {
+  $("pEstado").textContent = "Calculando...";
+  fetch(FUNCION_PEDIDOS, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: PIN })
+  }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); })
+    .then(function (j) { ped = j; llenarFiltros(); pintarPedido(); })
+    .catch(function (e) { $("pEstado").textContent = "No se pudo cargar: " + (e.message || "sin conexion") + ". Toca Pedidos otra vez."; });
+}
+
+function opciones(sel, primero, mapa, otro) {
+  sel.innerHTML = "";
+  function poner(v, t) { var o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); }
+  poner("", primero);
+  Object.keys(mapa).sort().forEach(function (k) { poner(k, k + " (" + mapa[k] + ")"); });
+  poner("-", otro);
+}
+
+function llenarFiltros() {
+  var pr = {}, ub = {};
+  ped.productos.forEach(function (p) {
+    p.pv.forEach(function (x) { pr[x.p] = (pr[x.p] || 0) + 1; });
+    p.ub.forEach(function (x) { ub[x] = (ub[x] || 0) + 1; });
+    p.txt = norm([p.n, p.c, p.cat].join(" "));
+  });
+  opciones($("pProv"), "Todos los proveedores", pr, "Sin proveedor conocido");
+  opciones($("pUbi"), "Toda percha o nevera", ub, "Sin ubicación");
+}
+
+// Cuanto se vende por dia. Un producto nuevo se divide para los dias que
+// lleva vendiendose (minimo 14), no para las 12 semanas enteras.
+function porDia(p, base) {
+  var dias = Math.min(base, Math.max(14, p.dias));
+  return (base === 28 ? p.u28 : p.u84) / dias;
+}
+
+function sugerido(p, base, dias) {
+  return Math.max(0, Math.ceil(porDia(p, base) * dias - Math.max(0, p.s) - 0.001));
+}
+
+function cantidadDe(p) {
+  if (sacado[p.id]) return 0;
+  return puesto[p.id] != null ? puesto[p.id] : p.sug;
+}
+
+// Lo que cobro ESE proveedor la ultima vez; si no hay uno elegido, el ultimo.
+function costoDe(p, prov) {
+  var x = p.pv.filter(function (v) { return v.p === prov; })[0] || p.pv[0];
+  return x && x.k > 0 ? x.k : p.k;
+}
+
+function pintarPedido() {
+  if (!ped) return;
+  var prov = $("pProv").value, ubi = $("pUbi").value, base = +$("pBase").value, dias = +$("pDias").value;
+  var pal = norm($("pQ").value).split(/\s+/).filter(Boolean), todos = $("pTodos").checked;
+  visibles = ped.productos.filter(function (p) {
+    if (prov === "-" ? p.pv.length : prov && !p.pv.some(function (x) { return x.p === prov; })) return false;
+    if (ubi === "-" ? p.ub.length : ubi && p.ub.indexOf(ubi) < 0) return false;
+    if (!pal.every(function (w) { return p.txt.indexOf(w) >= 0; })) return false;
+    p.sug = sugerido(p, base, dias);
+    return todos || p.sug > 0 || puesto[p.id] > 0;
+  });
+  visibles.sort(function (a, b) { return porDia(b, base) - porDia(a, base); });
+  $("pLista").innerHTML = visibles.slice(0, 300).map(function (p) {
+    var sem = porDia(p, base) * 7, r4 = porDia(p, 28), r12 = porDia(p, 84);
+    var tend = r4 > r12 * 1.25 ? ' <span class="baja">▲ subiendo</span>' : r4 < r12 * 0.75 ? ' <span class="sube">▼ bajando</span>' : "";
+    var k = costoDe(p, prov), barato = p.pv.filter(function (x) { return x.k > 0 && x.k < k * 0.97; })
+      .sort(function (a, b) { return a.k - b.k; })[0];
+    return '<div class="item ped" data-id="' + p.id + '"><input type="checkbox"' + (cantidadDe(p) > 0 ? " checked" : "") + '>' +
+      '<div class="cuerpo"><div class="prod">' + esc(p.n) + '</div><div class="meta">Vende ' + (sem < 10 ? sem.toFixed(1) : Math.round(sem)) +
+      ' por semana' + tend + ' · ' + (p.s < 0 ? '<span class="alerta">stock ' + p.s + ' (revisar)</span>' : 'hay ' + p.s) +
+      ' · ' + dinero(k) + (barato ? '<br>Más barato en ' + esc(barato.p) + ': ' + dinero(barato.k) + ' (' + fechaVisible(barato.f) + ')' : '') +
+      '</div></div><input class="cant" type="number" min="0" step="1" inputmode="numeric" value="' + cantidadDe(p) + '"></div>';
+  }).join("") || '<div class="vacio">No hace falta pedir nada con estos filtros</div>';
+  $("pEstado").textContent = visibles.length + " productos" + (visibles.length > 300 ? " (se muestran 300, usa los filtros)" : "") +
+    ". Ventas hasta ayer. Revisa la cantidad antes de enviar.";
+  totalPedido();
+}
+
+function enPedido() { return visibles.slice(0, 300).filter(function (p) { return cantidadDe(p) > 0; }); }
+
+function totalPedido() {
+  var prov = $("pProv").value, l = enPedido();
+  var t = l.reduce(function (s, p) { return s + cantidadDe(p) * costoDe(p, prov); }, 0);
+  $("pTotal").textContent = l.length + " productos en el pedido · aprox. $ " + t.toFixed(2);
+}
+
+function textoPedido() {
+  var prov = $("pProv").value, ubi = $("pUbi").value;
+  return "*PEDIDO" + (prov && prov !== "-" ? " " + prov : "") + "* " + fechaVisible(ped.hoy) +
+    (ubi && ubi !== "-" ? "\n" + ubi : "") + "\n\n" +
+    enPedido().map(function (p) { return cantidadDe(p) + " x " + p.n; }).join("\n");
+}
+
+function conPedido(f) {
+  return function () { if (!ped || !enPedido().length) { aviso("No hay productos en el pedido"); return; } f(textoPedido()); };
+}
+
+$("tabPrecios").addEventListener("click", function () { pestana(false); });
+$("tabPedidos").addEventListener("click", function () { pestana(true); });
+["pProv", "pUbi", "pDias", "pBase", "pTodos"].forEach(function (i) { $(i).addEventListener("change", pintarPedido); });
+$("pQ").addEventListener("input", pintarPedido);
+$("pLista").addEventListener("input", function (e) {
+  var fila = e.target.closest(".ped"); if (!fila) return;
+  var id = fila.getAttribute("data-id"), cant = fila.querySelector(".cant"), marca = fila.querySelector("[type=checkbox]");
+  var p = visibles.filter(function (x) { return String(x.id) === id; })[0];
+  if (e.target === marca) {
+    sacado[id] = !marca.checked;
+    if (marca.checked && !cantidadDe(p)) puesto[id] = 1;
+    cant.value = cantidadDe(p);
+  } else {
+    puesto[id] = Math.max(0, Math.floor(Number(cant.value) || 0));
+    sacado[id] = false;
+    marca.checked = puesto[id] > 0;
+  }
+  totalPedido();
+});
+$("pWhats").addEventListener("click", conPedido(function (t) { window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank"); }));
+$("pCopiar").addEventListener("click", conPedido(function (t) {
+  navigator.clipboard.writeText(t).then(function () { aviso("Pedido copiado"); }, function () { window.prompt("Copia el pedido:", t); });
+}));
+$("pImprimir").addEventListener("click", conPedido(function (t) {
+  $("hoja").innerHTML = "<pre style='font:inherit;white-space:pre-wrap'>" + esc(t.replace(/\*/g, "")) + "</pre>";
+  window.print();
+}));
 
 document.getElementById("btnCamara").addEventListener("click", abrirCamara);
 document.getElementById("cerrarCamara").addEventListener("click", cerrarCamara);
